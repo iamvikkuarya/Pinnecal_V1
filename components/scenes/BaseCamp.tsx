@@ -17,8 +17,7 @@ import { SceneMotion } from "./SceneMotion";
  * is used — behind the Dot).
  *
  * - The headline is plain server-rendered text and the LCP element: never hidden or
- *   animated in. Its last two words are set in Fraunces Light (the weight axis is
- *   already in the font file).
+ *   animated in. Its last two words are set in Instrument Serif italic, the accent face.
  * - Each range is its own layer: valleys fade into haze; on desktop the layers drift
  *   at different depths with the cursor (`data-tilt`, components/extras/tilt.ts); on
  *   every device they sink at different speeds as the hero scrolls away (CSS
@@ -111,20 +110,27 @@ export function BaseCamp() {
       <CursorTrail />
       <SceneMotion scene="hero" />
       <div className="relative flex min-h-[calc(100svh-var(--pn-header-h))] flex-col">
-        <Container className="relative z-10 flex flex-col items-center pt-12 pb-[calc(var(--dawn-dot)*1.9)] text-center lg:pt-[clamp(2.25rem,6vh,4.5rem)]">
-          <p {...inStep(0)} className="label flex items-center gap-3 text-ink-soft">
-            <span aria-hidden className="h-px w-8 bg-line" />
-            Base Camp · 0m
-            <span aria-hidden className="h-px w-8 bg-line" />
-          </p>
-          <h1 id="hero-title" className="mt-6 max-w-6xl text-display">
+        {/* The whole scene fits the first screen, so visitors land on the full range, not
+            just its tips: the content leaves only a little room below it (the Dot rises into
+            the sky above the summit, which is inside the ranges' box), and short screens
+            (laptops ≤ 820px tall) tighten the spacing. */}
+        <Container className="hero-content relative z-10 flex flex-col items-center pt-8 pb-[calc(var(--dawn-dot)*0.5)] text-center lg:pt-[clamp(1.5rem,4.5vh,4rem)]">
+          <h1 id="hero-title" className="max-w-6xl text-display">
             {lead && <span className="block">{lead}</span>}{" "}
-            <span className="block font-light">{accent}</span>
+            <span className="block font-accent font-normal tracking-[-0.01em] italic">
+              {accent}
+            </span>
           </h1>
-          <p {...inStep(1)} className="mt-6 max-w-lg text-lead text-ink-soft">
+          <p
+            {...inStep(1)}
+            className="hero-sub mt-6 max-w-lg text-lead text-ink [@media(max-height:820px)]:mt-4"
+          >
             {site.description}
           </p>
-          <div {...inStep(2)} className="mt-8 flex flex-wrap justify-center gap-3">
+          <div
+            {...inStep(2)}
+            className="hero-actions mt-8 flex flex-wrap justify-center gap-3 [@media(max-height:820px)]:mt-6"
+          >
             <Button href={ctaHref} ctaLocation="hero">
               Start a project
             </Button>
@@ -134,7 +140,10 @@ export function BaseCamp() {
           </div>
           {/* Trust strip (brief §5): client logos or a countries line — TODO: real, permitted logos. */}
           {demo ? (
-            <div {...inStep(3)} className="mt-7 flex flex-col items-center gap-3">
+            <div
+              {...inStep(3)}
+              className="hero-trust mt-7 flex flex-col items-center gap-3 [@media(max-height:820px)]:mt-5"
+            >
               <p className="label text-ink-soft">
                 Trusted by teams in {demo.numbers["Countries served"]} countries
               </p>
@@ -153,7 +162,7 @@ export function BaseCamp() {
               </ul>
             </div>
           ) : (
-            <div {...inStep(3)} className="mt-6 text-sm text-ink-soft">
+            <div {...inStep(3)} className="hero-trust mt-6 text-sm text-ink-soft">
               <Todo>
                 trust strip — client logos or &ldquo;Trusted by teams in N countries&rdquo;
               </Todo>
@@ -162,7 +171,7 @@ export function BaseCamp() {
         </Container>
 
         {/* The ranges fill whatever height is left, so the whole scene fits one screen. */}
-        <div className="relative min-h-[14rem] w-full flex-1 lg:max-h-[52vh] lg:min-h-[16rem]">
+        <div className="hero-ranges relative min-h-[10rem] w-full flex-1 lg:max-h-[52vh] lg:min-h-[9rem]">
           {/* The ranges. Three wrappers per layer, so the three motions never fight:
               arrival (CSS, once) → scroll parallax (CSS) → cursor drift (GSAP). */}
           <div aria-hidden className="absolute inset-0">
@@ -184,13 +193,25 @@ export function BaseCamp() {
                     <svg
                       viewBox={`0 0 ${W} ${H}`}
                       preserveAspectRatio="none"
-                      className="absolute inset-0 h-full w-full"
+                      // The foot of each range fades into haze (no hard edge where the hero
+                      // meets the next section). The fade is on the drawing, not the whole
+                      // layer: a mask clips everything outside its box, and the sun's glow
+                      // reaches above it.
+                      className="absolute inset-0 h-full w-full [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
                     >
                       <defs>
                         {/* Valleys fade into haze: denser at the ridge, lighter below. */}
                         <linearGradient id={`dawn-${i}`} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0.35" stopColor="#1e1e1e" stopOpacity={r.tone} />
-                          <stop offset="1" stopColor="#1e1e1e" stopOpacity={r.tone * 0.55} />
+                          <stop
+                            offset="0.35"
+                            style={{ stopColor: "var(--pn-charcoal)" }}
+                            stopOpacity={r.tone}
+                          />
+                          <stop
+                            offset="1"
+                            style={{ stopColor: "var(--pn-charcoal)" }}
+                            stopOpacity={r.tone * 0.55}
+                          />
                         </linearGradient>
                       </defs>
                       <path d={ridgePath(r, 72)} fill={`url(#dawn-${i})`} />
@@ -202,7 +223,7 @@ export function BaseCamp() {
                         className="absolute -translate-x-1/2 -translate-y-full"
                         style={{ left: `${SUMMIT.peakX * 100}%`, top: `${SUMMIT_TOP}%` }}
                       >
-                        <div className="pointer-events-none absolute top-1/2 left-1/2 size-[calc(var(--dawn-dot)*5.5)] -translate-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_217_198/0.85),rgb(255_217_198/0.25)_45%,transparent_68%)]" />
+                        <div className="sun-glow pointer-events-none absolute top-1/2 left-1/2 size-[calc(var(--dawn-dot)*5.5)] -translate-1/2 rounded-full" />
                         <div className="relative">
                           <DotActorView
                             size="var(--dawn-dot)"
@@ -227,7 +248,7 @@ export function BaseCamp() {
           <a
             {...inStep(5)}
             href="#the-path"
-            className="label absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 rounded-sm text-ink"
+            className="hero-cue label absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 rounded-sm text-ink"
           >
             Let&rsquo;s climb
             <span aria-hidden className="scroll-cue" />

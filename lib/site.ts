@@ -113,7 +113,6 @@ export const footerNav: { heading: string; items: NavItem[] }[] = [
       { label: "Careers", href: "/careers" },
       { label: "FAQ", href: "/faq" },
       { label: "Contact", href: "/contact" },
-      { label: "Capabilities deck", href: "/services#capabilities-deck" },
       // Journal is version 2 (brief §12) — link added when it ships.
     ],
   },

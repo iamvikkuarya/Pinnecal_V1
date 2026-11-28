@@ -1,5 +1,5 @@
 import { ProjectCard } from "@/components/cms/ProjectCard";
-import { DotActorView } from "@/components/dot/DotActorView";
+import { Postcard } from "@/components/contact/Postcard";
 import { getFeaturedProjects } from "@/lib/cms";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -27,7 +27,7 @@ const NEXT_STEPS = [
   { title: "Proposal in 3–5 days", body: "Scope, timeline and cost — clear and in writing." },
 ];
 
-/** Thank-you page with next steps (brief §8). The Dot celebrates at the summit. */
+/** Thank-you page (brief §8): the note you sent, posted to the summit as a postcard, then next steps. */
 export default async function ThankYouPage({
   searchParams,
 }: {
@@ -38,23 +38,24 @@ export default async function ThankYouPage({
   const featured = await getFeaturedProjects(2);
 
   return (
-    <section aria-labelledby="thanks-title" className="py-16 lg:py-24">
+    <section aria-labelledby="thanks-title" className="pt-8 pb-16 lg:pt-10 lg:pb-24">
       <Container>
-        <div className="flex flex-col items-start gap-8 sm:flex-row sm:items-end">
-          <DotActorView size="72px" priority={40} enter="celebrate" props={["flag"]} interactive />
-          <div>
-            <p className="label text-ink-soft">
-              You reached the summit · {site.summitAltitude.toLocaleString("en-US")}m
-            </p>
-            <h1 id="thanks-title" className="mt-4 text-h1">
-              Thank you — we&rsquo;ve got it.
-            </h1>
-          </div>
-        </div>
-        <p className="mt-8 max-w-xl text-lead text-ink-soft">
-          Your brief is safely with us{safeRef ? ` (reference ${safeRef})` : ""}. A confirmation is
+        <p className="label text-center text-ink-soft">
+          You reached the summit · {site.summitAltitude.toLocaleString("en-US")}m
+        </p>
+        <h1
+          id="thanks-title"
+          className="mt-4 text-center text-[clamp(2.5rem,5vw,4.25rem)] leading-[0.95] font-bold tracking-[-0.04em]"
+        >
+          Thank you, it&rsquo;s <em className="font-accent font-normal">posted.</em>
+        </h1>
+        <p className="mx-auto mt-5 max-w-xl text-center text-lead text-ink-soft">
+          Your note is safely with us{safeRef ? ` (reference ${safeRef})` : ""}. A confirmation is
           on its way to your inbox.
         </p>
+        <div className="mt-8">
+          <Postcard reference={safeRef} reader={site.contact.replier.name} />
+        </div>
 
         <h2 className="mt-16 font-display text-h3">What happens next</h2>
         <ol className="mt-8 grid gap-6 md:grid-cols-3">

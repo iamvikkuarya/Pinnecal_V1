@@ -68,10 +68,6 @@ export default function PrivacyPage() {
                 Basis: consent — you can unsubscribe at any time.
               </li>
               <li>
-                <strong>Capabilities deck requests:</strong> your email address, to send you the
-                deck.
-              </li>
-              <li>
                 <strong>Job applications:</strong> name, email, portfolio/CV link and your message.
                 Purpose: to assess your application. Basis: consent and steps before an employment
                 contract.

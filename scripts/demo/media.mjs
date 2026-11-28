@@ -422,7 +422,7 @@ async function shot(html, file, w, h) {
   });
 }
 
-const scenes = (p, slug) => {
+const scenes = (p) => {
   if (p.kind === "dashboard")
     return [browser(p, dashboard(p, 0)), browser(p, dashboard(p, 1)), browser(p, dashboard(p, 2))];
   if (p.kind === "shop")
@@ -436,7 +436,7 @@ const scenes = (p, slug) => {
 };
 
 for (const [slug, p] of Object.entries(PROJECTS)) {
-  const [hero, s1, s2] = scenes(p, slug);
+  const [hero, s1, s2] = scenes(p);
   const dir = path.join(OUT, "projects", slug);
   await shot(hero, path.join(dir, "hero.webp"), 1600, 1000);
   await shot(s1, path.join(dir, "screen-1.webp"), 1600, 1000);

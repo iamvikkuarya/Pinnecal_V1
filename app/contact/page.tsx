@@ -1,6 +1,7 @@
-import { BriefForm } from "@/components/contact/BriefForm";
-import { WhatsAppIcon } from "@/components/layout/StickyCta";
-import { Button } from "@/components/ui/Button";
+import { BriefLetter } from "@/components/contact/BriefLetter";
+import { Img } from "@/components/cms/Img";
+import { DotIllustration } from "@/components/dot/DotIllustration";
+import { TransitionLink } from "@/components/motion/PageTransition";
 import { Container } from "@/components/ui/Container";
 import { Todo } from "@/components/ui/Todo";
 import { pageMetadata } from "@/lib/seo";
@@ -13,103 +14,99 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Contact — The Summit (brief §8). Left: who replies and how to reach us.
- * Right: the multi-step brief with the Dot climbing a progress pyramid.
+ * Contact — the summit (brief §8), where every "Start a project" leads. The brief is a
+ * note to the studio: one sentence with blanks (BriefLetter.tsx). Above it, who reads it
+ * and how fast; below, quieter ways in. On send → /contact/thank-you, which shows the
+ * note as a postcard posted to the summit.
  */
 export default function ContactPage() {
   const wa = whatsappHref();
   const { contact } = site;
+  const replier = contact.replier;
 
   return (
-    <section aria-labelledby="contact-title" className="py-16 lg:py-24">
-      <Container className="grid gap-16 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-5 lg:pr-8">
-          <p className="label text-ink-soft">Contact · The Summit</p>
-          <h1 id="contact-title" className="mt-5 text-h1">
-            Let&rsquo;s build your peak.
-          </h1>
-          <p className="mt-6 max-w-md text-lead text-ink-soft">
-            Tell us what you&rsquo;re building. {contact.responsePromise} — from a real person, not
-            a bot.
-          </p>
-
-          {/* The person who will reply (brief §8). */}
-          <div className="mt-10 flex items-center gap-4">
-            <span
-              aria-hidden
-              className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border border-node-stroke bg-node text-xs text-ink-soft"
+    <section aria-labelledby="contact-title" className="pt-10 pb-16 lg:pt-12 lg:pb-20">
+      <Container>
+        <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6 border-b-[1.5px] border-ink pb-6">
+          <div>
+            <p className="label text-ink-soft">Contact · the summit</p>
+            <h1
+              id="contact-title"
+              className="mt-3 text-[clamp(2.25rem,4vw,3.5rem)] leading-[0.95] font-bold tracking-[-0.04em]"
             >
-              {/* TODO: next/image of contact.replier.photo */}
-              photo
-            </span>
-            <p className="text-sm">
-              {contact.replier.name ?? <Todo>name of the person who replies</Todo>}
-              <span className="mt-1 block text-ink-soft">
-                {contact.replier.role ?? <Todo>role</Todo>}
+              Let&rsquo;s build your <em className="font-accent font-normal">peak.</em>
+            </h1>
+          </div>
+          {/* Who reads it. */}
+          <div className="flex items-center gap-3.5">
+            {replier.name && replier.photo ? (
+              <span className="relative size-13 overflow-hidden rounded-full border-[1.5px] border-ink">
+                <Img src={replier.photo} alt="" fill sizes="52px" />
+              </span>
+            ) : (
+              <DotIllustration pose="happy" id="contact-reader" size="44px" />
+            )}
+            <p className="leading-tight">
+              <span className="block font-bold">
+                {replier.name
+                  ? `${replier.name} reads every note`
+                  : "A real person reads every note"}
+              </span>
+              <span className="mt-1 flex items-center gap-2 text-sm text-ink-soft">
+                <span
+                  aria-hidden
+                  className="size-2 rounded-full bg-[#2bb673] shadow-[0_0_0_4px_rgb(43_182_115/0.15)]"
+                />
+                {contact.responsePromise}
               </span>
             </p>
           </div>
+        </div>
 
-          <ul className="mt-10 space-y-3 text-[0.9375rem]">
-            <li>
-              <span className="label mr-3 inline-block w-20 text-ink-soft">Email</span>
-              {contact.email ? (
-                <a href={`mailto:${contact.email}`} className="underline underline-offset-4">
-                  {contact.email}
-                </a>
-              ) : (
-                <Todo>email</Todo>
-              )}
-            </li>
-            <li>
-              <span className="label mr-3 inline-block w-20 text-ink-soft">Phone</span>
-              {contact.phone ? (
-                <a href={`tel:${contact.phone}`} className="underline underline-offset-4">
-                  {contact.phone}
-                </a>
-              ) : (
-                <Todo>phone</Todo>
-              )}
-            </li>
-            <li>
-              <span className="label mr-3 inline-block w-20 text-ink-soft">Studio</span>
-              {contact.address ?? <Todo>office address</Todo>}
-            </li>
-          </ul>
+        <BriefLetter />
 
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Button href="/contact/book" variant="outline" size="sm" ctaLocation="contact">
-              Book a 20-min call
-            </Button>
-            {wa ? (
-              <Button
-                href={wa}
-                variant="outline"
-                size="sm"
-                target="_blank"
-                ctaLocation="contact"
-                aria-label="WhatsApp us (opens in a new tab)"
-              >
-                <WhatsAppIcon className="size-4" /> WhatsApp us
-              </Button>
-            ) : (
-              <span className="self-center text-sm text-ink-soft">
-                WhatsApp <Todo>number</Todo>
+        {/* Quieter ways in. */}
+        <div className="mt-10 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[0.9375rem] text-ink-soft">
+          <span>Rather talk?</span>
+          <TransitionLink
+            href="/contact/book"
+            className="link-trail rounded-sm font-semibold text-ink"
+          >
+            Book a 20-min call{" "}
+            <span aria-hidden className="link-arrow">
+              →
+            </span>
+          </TransitionLink>
+          {wa ? (
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener"
+              className="link-trail rounded-sm font-semibold text-ink"
+            >
+              WhatsApp us{" "}
+              <span aria-hidden className="link-arrow">
+                →
               </span>
+            </a>
+          ) : (
+            <span>
+              WhatsApp <Todo>number</Todo>
+            </span>
+          )}
+          <span>
+            {contact.email ? (
+              <a href={`mailto:${contact.email}`} className="underline underline-offset-4">
+                {contact.email}
+              </a>
+            ) : (
+              <Todo>email</Todo>
             )}
-          </div>
-
-          <p className="mt-10 max-w-sm border-t border-line/40 pt-6 text-sm text-ink-soft">
-            Need an NDA before you share details? Just say so in your brief — we&rsquo;re happy to
-            sign one first.
-          </p>
+          </span>
         </div>
-
-        <div className="lg:col-span-7">
-          <div className="rounded-md border border-line/40 bg-surface/60 p-6 sm:p-10">
-            <BriefForm />
-          </div>
-        </div>
+        <p className="mt-3 max-w-2xl text-sm text-ink-soft">
+          Need an NDA before you share details? Say so in your note and we&rsquo;ll sign one first.
+        </p>
       </Container>
     </section>
   );

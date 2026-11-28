@@ -225,7 +225,7 @@
     "run": "work",
     "name": "the Dot hops to the selected filter",
     "pass": true,
-    "detail": "x 25 → 188"
+    "detail": "x 21 → 747"
   },
   {
     "run": "work",
@@ -252,20 +252,38 @@
     "detail": "y 47 → 411"
   },
   {
-    "run": "trail",
-    "name": "/services: the Dot rides the trail",
+    "run": "scenes",
+    "name": "/services: the signpost scene runs",
     "pass": true,
     "detail": "desktop"
   },
   {
-    "run": "trail",
-    "name": "/process: the Dot rides the trail",
+    "run": "scenes",
+    "name": "/process: the process scene runs",
     "pass": true,
     "detail": "desktop"
+  },
+  {
+    "run": "scenes",
+    "name": "/about: the about scene runs",
+    "pass": true,
+    "detail": "desktop"
+  },
+  {
+    "run": "services",
+    "name": "a signpost board shows its route",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "process",
+    "name": "packing list ticks are kept in this browser",
+    "pass": true,
+    "detail": "{\"discover-0\":1}"
   },
   {
     "run": "about",
-    "name": "team node toggles its card",
+    "name": "the climb introduces a guide",
     "pass": true,
     "detail": ""
   },

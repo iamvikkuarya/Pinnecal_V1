@@ -141,7 +141,7 @@ try {
   check(
     "work",
     "empty filter combination shows the Lost Dot empty state",
-    await page.evaluate(() => document.body.innerText.includes("No peaks on this trail yet")),
+    await page.evaluate(() => document.body.innerText.includes("No camps on this trail yet")),
   );
 
   // Case study template.
@@ -190,30 +190,61 @@ try {
     `y ${Math.round(y0)} → ${Math.round(y1)}`,
   );
 
-  // Trail scene initialises on inner pages.
-  for (const route of ["/services", "/process"]) {
+  // Each inner page's own scene initialises.
+  for (const [route, scene] of [
+    ["/services", "signpost"],
+    ["/process", "process"],
+    ["/about", "about"],
+  ]) {
     await page.goto(BASE + route, { waitUntil: "networkidle0" });
     await page.evaluate(() => window.scrollTo(0, 900));
-    await sleep(1200);
-    const motion = await page.$eval('[data-scene="path"]', (s) => s.getAttribute("data-motion"));
+    await sleep(1500);
+    const motion = await page
+      .$eval(`[data-scene="${scene}"]`, (s) => s.getAttribute("data-motion"))
+      .catch(() => null);
     check(
-      "trail",
-      `${route}: the Dot rides the trail`,
+      "scenes",
+      `${route}: the ${scene} scene runs`,
       motion === "desktop",
       motion ?? "not initialised",
     );
   }
 
-  // About: team nodes reveal their card (touch/keyboard friendly).
-  await page.goto(`${BASE}/about`, { waitUntil: "networkidle0" });
-  await page.click("button[aria-controls^='member-']");
+  // Services: pointing at a board switches the route card.
+  await page.goto(`${BASE}/services`, { waitUntil: "networkidle0" });
+  await sleep(1200);
+  await page.hover(".signpost-board:nth-of-type(1)").catch(() => {});
+  const boards = await page.$$(".signpost-board");
+  if (boards[2]) await boards[2].hover();
+  await sleep(600);
+  const card = await page.evaluate(() => document.body.innerText.includes("Mobile Apps"));
+  check("services", "a signpost board shows its route", card);
+
+  // Process: opening a camp shows what to pack; ticks are kept.
+  await page.goto(`${BASE}/process`, { waitUntil: "networkidle0" });
+  await sleep(1200);
+  const pack = await page.$("[data-pack]");
+  if (pack) await pack.click();
+  await sleep(300);
+  const ticked = await page.evaluate(() => localStorage.getItem("pn-process-pack"));
   check(
-    "about",
-    "team node toggles its card",
-    (await page.$eval("button[aria-controls^='member-']", (b) =>
-      b.getAttribute("aria-expanded"),
-    )) === "true",
+    "process",
+    "packing list ticks are kept in this browser",
+    !!ticked && ticked !== "{}",
+    ticked ?? "none",
   );
+
+  // About: the climb introduces each guide on the way up.
+  await page.goto(`${BASE}/about`, { waitUntil: "networkidle0" });
+  await sleep(1200);
+  const guide = await page.evaluate(async () => {
+    const c = document.querySelector('[data-scene="about"]');
+    const top = c.getBoundingClientRect().top + scrollY;
+    window.scrollTo(0, top + 0.3 * (c.offsetHeight - innerHeight));
+    await new Promise((r) => setTimeout(r, 1500));
+    return !!document.querySelector("[data-guide][data-on]");
+  });
+  check("about", "the climb introduces a guide", guide);
 
   // Studio: full screen, no site chrome; setup notice until Sanity is configured.
   await page.goto(`${BASE}/studio`, { waitUntil: "networkidle0" });

@@ -1,6 +1,5 @@
 import { FaqList } from "@/components/faq/FaqList";
 import { PageIntro } from "@/components/layout/PageIntro";
-import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getFaqGroups } from "@/lib/cms";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -39,14 +38,6 @@ export default async function FaqPage() {
         </nav>
         <div className="max-w-3xl">
           <FaqList groups={groups} />
-        </div>
-      </Container>
-      <Container as="section" aria-label="Ask us" className="pb-28">
-        <div className="flex flex-col items-start gap-6 border-t border-line/40 pt-14 sm:flex-row sm:items-end sm:justify-between">
-          <p className="max-w-xl font-display text-h2">Still wondering? Just ask.</p>
-          <Button href="/contact" ctaLocation="faq">
-            Start a project
-          </Button>
         </div>
       </Container>
     </>

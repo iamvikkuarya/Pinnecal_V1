@@ -1,4 +1,4 @@
-import { MarkWithDot } from "@/components/brand/MarkWithDot";
+import { SummitClimb } from "./SummitClimb";
 import { WhatsAppIcon } from "@/components/layout/StickyCta";
 import { NightSky } from "@/components/layout/NightSky";
 import { TransitionLink } from "@/components/motion/PageTransition";
@@ -7,6 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { Todo } from "@/components/ui/Todo";
 import { site, whatsappHref } from "@/lib/site";
 import { QuickEnquiry } from "./QuickEnquiry";
+import { RiseHeading } from "@/components/motion/RiseHeading";
 
 /**
  * Stage 7 — The Summit (brief §5): the pyramid is complete; the Dot waits at the
@@ -22,16 +23,15 @@ export function Summit() {
         data-stage="7"
         data-tilt-area=""
         aria-labelledby="summit-title"
-        className="py-[var(--pn-section)]"
+        className="pt-[var(--pn-section)] pb-[calc(var(--pn-section)*0.5)]"
       >
         <Container className="grid items-center gap-16 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7">
-            <p className="label text-ink-soft">
-              Stage 7 · The Summit · {site.summitAltitude.toLocaleString("en-US")}m
-            </p>
-            <h2 id="summit-title" className="mt-4 text-h1">
-              Your project could be the next peak.
-            </h2>
+          <div className="lg:col-span-6">
+            <RiseHeading
+              id="summit-title"
+              className="text-h1"
+              text="Your project could be the next peak."
+            />
             <p className="mt-6 max-w-md text-lead text-ink-soft">
               Tell us a little. {site.contact.responsePromise}.
             </p>
@@ -66,32 +66,15 @@ export function Summit() {
               </TransitionLink>
             </div>
           </div>
-          <div className="relative flex justify-center lg:col-span-5 lg:justify-end">
-            {/* The pyramid glows when an enquiry is sent (QuickEnquiry sets data-celebrate). */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-1/2 size-[26rem] -translate-1/2 scale-75 rounded-full bg-[radial-gradient(circle,var(--pn-peach),transparent_65%)] opacity-0 transition-[opacity,scale] duration-1000 ease-out-expo in-data-celebrate:scale-100 in-data-celebrate:opacity-90 lg:-right-16 lg:left-auto lg:translate-x-0"
-            />
-            <MarkWithDot
-              width="min(22rem, 70vw)"
-              name="summit"
-              priority={30}
-              attach="visible"
-              attachWithin="[data-stage]"
-              props={["flag"]}
-              gaze={{ x: 2, y: -4 }}
-              interactive
-              tilt
-              className="relative"
-            />
-          </div>
+          <SummitClimb />
         </Container>
       </section>
 
-      {/* The background fades to night as you reach the footer (brief §5 Footer). */}
+      {/* The background fades to night as you reach the footer (brief §5 Footer). It
+          starts transparent, so it picks up from the white page. */}
       <div
         aria-hidden
-        className="relative h-[45vh] bg-[linear-gradient(to_bottom,var(--pn-cream),var(--pn-night))]"
+        className="relative h-[clamp(9rem,20vh,14rem)] bg-[linear-gradient(to_bottom,transparent,var(--pn-night))]"
       >
         <NightSky className="absolute inset-x-0 bottom-0 h-1/2 [mask-image:linear-gradient(to_bottom,transparent,black)]" />
       </div>

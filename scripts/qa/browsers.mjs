@@ -3,7 +3,7 @@
  * Drives the browsers installed on this machine — Chrome, Edge (Chromium) and Firefox
  * (WebDriver BiDi) — through every route at desktop and mobile widths and checks:
  *   no script errors · an <h1> · no horizontal overflow · brand fonts loaded ·
- *   a Dot on screen (home) · the brief form's first step advances.
+ *   a Dot on screen (home) · a choice in the contact note is written into the sentence.
  * Safari (WebKit) can't run on Windows: test it on a Mac / iPhone (docs/LAUNCH.md).
  *
  *   npm run build && npm start      # in one terminal
@@ -148,32 +148,27 @@ for (const b of BROWSERS) {
       await page.screenshot({ path: path.join(OUT, `${b.name}-${vp.name}-home.png`) });
     }
 
-    // Contact: the first step of the brief advances.
+    // Contact: a choice in the note's menu is written into the sentence.
     {
       const run = `${b.name} ${vp.name} contact`;
       // The brief keeps an unfinished draft (pn-brief-draft) and resumes it; start fresh.
       await page.evaluate(() => localStorage.removeItem("pn-brief-draft"));
       await page.goto(BASE + "/contact", { waitUntil: "load" });
       await sleep(1200);
-      // Same approach as the contact suite: one [data-step] fieldset shows at a time.
-      const visibleStep = () =>
-        page.$$eval("[data-step]", (fs) =>
-          fs.findIndex((f) => getComputedStyle(f).display !== "none"),
-        );
-      const before = await visibleStep();
-      let advanced = `no steps (visible ${before})`;
-      if (before === 0) {
-        await page.click('[data-step] label:has(input[value="website"]) span');
+      let written = "no note";
+      if (await page.$('[data-pick="types"] > button')) {
+        await page.click('[data-pick="types"] > button');
+        await sleep(200);
         await page.evaluate(() =>
-          [...document.querySelectorAll("button")]
-            .find((x) => x.textContent?.includes("Next"))
+          [...document.querySelectorAll('[data-pick="types"] [data-option]')]
+            .find((x) => x.textContent?.trim() === "Website")
             ?.click(),
         );
-        await sleep(700);
-        const after = await visibleStep();
-        advanced = after === 1 ? "ok" : `stayed on step ${after + 1}`;
+        await sleep(300);
+        const label = await page.$eval('[data-pick="types"] > button', (x) => x.textContent);
+        written = label?.includes("a website") ? "ok" : `reads "${label}"`;
       }
-      check(run, "brief form step 1 advances", advanced === "ok", advanced);
+      check(run, "note: a menu choice is written into the sentence", written === "ok", written);
       await page.screenshot({ path: path.join(OUT, `${b.name}-${vp.name}-contact.png`) });
     }
     await page.close();

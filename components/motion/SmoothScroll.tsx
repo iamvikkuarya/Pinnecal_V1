@@ -23,7 +23,9 @@ export function SmoothScroll() {
   useEffect(() => {
     if (reduced) return;
 
-    const lenis = new Lenis({ autoRaf: false, lerp: 0.09, wheelMultiplier: 0.95 });
+    // A soft, slightly weighty glide: lower lerp = the page eases further behind the
+    // wheel; a touch less distance per notch keeps it controlled.
+    const lenis = new Lenis({ autoRaf: false, lerp: 0.075, wheelMultiplier: 0.9 });
     setLenis(lenis);
     lenis.on("scroll", () => {
       // ScrollTrigger only exists once a scroll scene has lazy-loaded it.

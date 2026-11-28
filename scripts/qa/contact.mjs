@@ -6,7 +6,7 @@
  * Starts a mock server (Resend, Slack, CRM, Brevo) and two production servers:
  *   :3100 — wired to the mocks (the happy paths, spam traps, rate limit)
  *   :3101 — production with NO channels configured (must refuse, never lose a lead)
- * Drives real forms in headless Chrome and checks exactly what each service received.
+ * Drives real forms in headless Chrome (the brief is the fill-in note, BriefLetter.tsx) and checks exactly what each service received.
  * Output: docs/qa/contact/*.png and report.json
  */
 import { spawn } from "node:child_process";
@@ -149,37 +149,39 @@ async function newPage({ width = 1280, height = 900, mobile = false, js = true }
 
 const shot = (page, name) =>
   page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: false });
-const visibleStep = (page) =>
-  page.$$eval("[data-step]", (fs) => fs.findIndex((f) => getComputedStyle(f).display !== "none"));
-const clickChip = (page, value) => page.click(`label:has(input[value="${value}"]) span`);
-const next = (page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll("button")].find((b) => b.textContent.includes("Next"))?.click(),
-  );
+// The brief is a note: one sentence with blanks (components/contact/BriefLetter.tsx).
+// Choices open a small menu; pick an option by its visible label.
+async function pick(page, kind, labels) {
+  await page.click(`[data-pick="${kind}"] > button`);
+  await sleep(150);
+  for (const label of [].concat(labels)) {
+    await page.evaluate(
+      (kind, label) =>
+        [...document.querySelectorAll(`[data-pick="${kind}"] [data-option]`)]
+          .find((b) => b.textContent.trim() === label)
+          ?.click(),
+      kind,
+      label,
+    );
+    await sleep(80);
+  }
+  await page.keyboard.press("Escape");
+  await sleep(100);
+}
+const sendNote = (page) => page.click('button[type=submit][data-cta-location="contact-brief"]');
 
-async function fillBrief(page, { budget = "inr-20l-plus" } = {}) {
-  await clickChip(page, "website");
-  await clickChip(page, "ecommerce");
-  await next(page);
-  await sleep(300);
+async function fillBrief(page, { budget = "₹20L+" } = {}) {
+  await page.type("input[name=name]", "Test Climber");
+  await page.type("input[name=company]", "Clay & Co");
+  await pick(page, "types", ["Website", "E-commerce"]);
   await page.type(
-    "textarea[name=about]",
+    "input[name=about]",
     "We sell handmade ceramics and need a fast, beautiful store that tells our story.",
   );
-  await next(page);
-  await sleep(300);
-  await clickChip(page, budget);
-  await next(page);
-  await sleep(300);
-  await clickChip(page, "1-3m");
-  await next(page);
-  await sleep(300);
-  await page.type("input[name=name]", "Test Climber");
+  await pick(page, "budget", budget);
+  await pick(page, "timeline", "1–3 months");
   await page.type("input[name=email]", "climber@example.test");
-  await page.type("input[name=company]", "Clay & Co");
-  await page.select("select[name=source]", "instagram");
-  await next(page);
-  await sleep(400);
+  await sleep(300);
 }
 
 const BASE = "http://localhost:3100";
@@ -193,27 +195,32 @@ try {
     reset();
     const { page, ctx, errors } = await newPage();
     await page.goto(`${BASE}/contact`, { waitUntil: "networkidle0" });
-    check(run, "starts on step 1 (one question at a time)", (await visibleStep(page)) === 0);
-    await shot(page, "1-brief-step1");
-
-    // Validation: can't skip a step.
-    await next(page);
-    await sleep(300);
-    const err1 = await page.evaluate(() => document.body.innerText.includes("Pick at least one"));
     check(
       run,
-      "Next without an answer shows an error and stays",
-      err1 && (await visibleStep(page)) === 0,
+      "the brief is one sentence with blanks",
+      await page.evaluate(() => !!document.querySelector(".letter-note input[name=name]")),
+    );
+    await shot(page, "1-brief-note");
+
+    // Validation: sending an empty note points at the first blank.
+    await sendNote(page);
+    await sleep(300);
+    const err1 = await page.evaluate(() => ({
+      msg: document.body.innerText.includes("Please tell us your name"),
+      focus: document.activeElement?.getAttribute("name"),
+    }));
+    check(
+      run,
+      "empty note shows an error and focuses the first blank",
+      err1.msg && err1.focus === "name",
+      JSON.stringify(err1),
     );
 
     await fillBrief(page);
-    check(run, "reaches the review step", (await visibleStep(page)) === 5);
-    const focused = await page.evaluate(() => document.activeElement?.id);
-    check(run, "focus moves to the current question", focused === "brief-step-5", focused);
-    await shot(page, "2-brief-review");
+    await shot(page, "2-brief-filled");
 
     // Consent is required.
-    await page.click("button[type=submit]");
+    await sendNote(page);
     await sleep(400);
     check(
       run,
@@ -222,7 +229,7 @@ try {
     );
 
     await page.click("input[name=consent]");
-    await page.click("button[type=submit]");
+    await sendNote(page);
     const delivered = await waitFor(() => received.length >= 4);
     const paths = received.map((r) => r.path).sort();
     check(run, "delivers to team email, auto-reply, CRM and Slack", delivered, paths.join(", "));
@@ -280,6 +287,14 @@ try {
       page.url(),
     );
     await sleep(1500);
+    check(
+      run,
+      "thank-you shows the note as a postcard",
+      await page.evaluate(() =>
+        document.querySelector(".postcard-back")?.textContent.includes("Test Climber"),
+      ),
+    );
+    await sleep(1500);
     await shot(page, "3-thank-you");
     check(
       run,
@@ -296,10 +311,10 @@ try {
     reset();
     const { page, ctx } = await newPage();
     await page.goto(`${BASE}/contact`, { waitUntil: "networkidle0" });
-    await fillBrief(page, { budget: "inr-lt-1l" });
+    await fillBrief(page, { budget: "Under ₹1L" });
     await page.click("input[name=consent]");
     await sleep(3200);
-    await page.click("button[type=submit]");
+    await sendNote(page);
     await waitFor(() => received.some((r) => r.path === "/slack"));
     const slack = received.find((r) => r.path === "/slack");
     check(
@@ -316,24 +331,20 @@ try {
     const run = "draft";
     const { page, ctx } = await newPage();
     await page.goto(`${BASE}/contact`, { waitUntil: "networkidle0" });
-    await clickChip(page, "mobile-app");
-    await next(page);
-    await sleep(300);
-    await page.type(
-      "textarea[name=about]",
-      "An app for climbers to log their routes and share them.",
-    );
+    await page.type("input[name=name]", "Draft Person");
+    await page.type("input[name=about]", "An app for climbers to log their routes and share them.");
     await sleep(600);
     await page.reload({ waitUntil: "networkidle0" });
     await sleep(500);
-    const restored = await page.evaluate(() =>
-      document.body.innerText.includes("We kept your answers"),
-    );
-    const about = await page.$eval("textarea[name=about]", (t) => t.value);
+    const back = await page.evaluate(() => ({
+      name: document.querySelector("input[name=name]")?.value,
+      about: document.querySelector("input[name=about]")?.value,
+    }));
     check(
       run,
       "progress is saved and restored after leaving",
-      restored && about.startsWith("An app for climbers") && (await visibleStep(page)) === 1,
+      back.name === "Draft Person" && back.about?.startsWith("An app for climbers"),
+      JSON.stringify(back),
     );
     await ctx.close();
   }
@@ -348,7 +359,7 @@ try {
     await page.click("input[name=consent]");
     await page.$eval("input[name=website]", (i) => (i.value = "http://spam.example"));
     await sleep(3200);
-    await page.click("button[type=submit]");
+    await sendNote(page);
     await sleep(2500);
     check(
       run,
@@ -363,7 +374,7 @@ try {
     await fillBrief(p2.page);
     await p2.page.click("input[name=consent]");
     await p2.page.$eval("input[name=startedAt]", (i) => (i.value = String(Date.now())));
-    await p2.page.click("button[type=submit]");
+    await sendNote(p2.page);
     await sleep(2500);
     check(
       run,
@@ -475,37 +486,7 @@ try {
     await ctx.close();
   }
 
-  /* ---------------------------------------------------------- capabilities deck */
-  {
-    const run = "deck";
-    reset();
-    const { page, ctx } = await newPage();
-    await page.goto(`${BASE}/services#capabilities-deck`, { waitUntil: "networkidle0" });
-    await sleep(3200);
-    const f = "#capabilities-deck form";
-    await page.type(`${f} input[name=email]`, "buyer@example.test");
-    await page.click(`${f} input[name=consent]`);
-    await page.click(`${f} button[type=submit]`);
-    await waitFor(() => received.some((r) => r.body?.to?.[0] === "buyer@example.test"));
-    const mail = received.find((r) => r.body?.to?.[0] === "buyer@example.test");
-    check(
-      run,
-      "deck link emailed to the requester",
-      !!mail && mail.body.html.includes("pinnacle-capabilities.pdf"),
-    );
-    check(
-      run,
-      "team is told about the request (CRM/Slack)",
-      received.some((r) => r.path === "/crm") && received.some((r) => r.path === "/slack"),
-    );
-    await sleep(500);
-    check(
-      run,
-      "confirmation shown",
-      await page.evaluate(() => document.body.innerText.includes("On its way")),
-    );
-    await ctx.close();
-  }
+  // The capabilities deck form is off the site until the PDF exists (DeckRequest.tsx).
 
   /* ---------------------------------------------------------- job application */
   {
@@ -564,13 +545,13 @@ try {
     reset();
     const { page, ctx } = await newPage({ js: false });
     await page.goto(`${BASE}/contact`, { waitUntil: "load" });
-    const allVisible = await page.$$eval("[data-step]", (fs) => fs.length);
-    check(run, "all questions shown as one form", allVisible === 6);
-    await page.click(`label:has(input[value="branding"]) input`);
-    await page.type("textarea[name=about]", "A new identity for our bakery chain, plus packaging.");
-    await page.click(`label:has(input[value="inr-3-8l"]) input`);
-    await page.click(`label:has(input[value="flexible"]) input`);
+    const selects = await page.$$eval(".letter-note select", (s) => s.length);
+    check(run, "choices are plain selects in the sentence", selects === 3);
     await page.type("input[name=name]", "No Script");
+    await page.select("select[name=projectTypes]", "branding");
+    await page.type("input[name=about]", "A new identity for our bakery chain, plus packaging.");
+    await page.select("select[name=budget]", "inr-3-8l");
+    await page.select("select[name=timeline]", "flexible");
     await page.type("input[name=email]", "noscript@example.test");
     await page.click("input[name=consent]");
     await Promise.all([
@@ -578,7 +559,7 @@ try {
       page.click("button[type=submit]"),
     ]);
     await sleep(1500);
-    const ok = await page.evaluate(() => document.body.innerText.includes("your brief is with us"));
+    const ok = await page.evaluate(() => document.body.innerText.includes("your note is with us"));
     check(
       run,
       "brief submits and confirms without JavaScript",
@@ -600,13 +581,15 @@ try {
         .scrollIntoView({ block: "center" }),
     );
     await sleep(800);
-    await shot(page, "6-mobile-step1");
-    await clickChip(page, "web-app");
-    await next(page);
-    await next(page);
+    await shot(page, "6-mobile-note");
+    await sendNote(page);
     await sleep(500);
     await shot(page, "7-mobile-error");
-    check(run, "mobile flow + inline errors work", (await visibleStep(page)) === 1);
+    check(
+      run,
+      "mobile: the note shows inline errors",
+      await page.evaluate(() => document.body.innerText.includes("Please tell us your name")),
+    );
     check(run, "no console or page errors", errors.length === 0, errors.slice(0, 3).join(" | "));
     await ctx.close();
   }

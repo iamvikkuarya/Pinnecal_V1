@@ -9,7 +9,7 @@
     "run": "desktop",
     "name": "preloader ends ~2.5s after first paint",
     "pass": true,
-    "detail": "2442ms after first paint, 2897ms incl. navigation"
+    "detail": "2461ms after first paint, 2780ms incl. navigation"
   },
   {
     "run": "desktop",
@@ -27,23 +27,23 @@
     "run": "desktop",
     "name": "The Climb pins",
     "pass": true,
-    "detail": "scrolls 2160px sideways"
+    "detail": "pinned for 2520px of scroll"
   },
   {
     "run": "desktop",
-    "name": "nodes bloom in order as the Dot lands",
+    "name": "routes come up in order (route card follows the mountain)",
     "pass": true,
     "detail": "active: 0,1,2,3,4,5,6"
   },
   {
     "run": "desktop",
-    "name": "Peaks elevator keeps pace with the reader",
+    "name": "Peaks: every featured project has a peak and a label",
     "pass": true,
-    "detail": "car at 497px of 900"
+    "detail": "3 peaks, 3 labels"
   },
   {
     "run": "desktop",
-    "name": "the Dot rides the elevator (peaks actor on screen)",
+    "name": "the Dot is the sun over the range",
     "pass": true,
     "detail": ""
   },
@@ -64,12 +64,6 @@
     "name": "the Dot works inside the Blueprint Room",
     "pass": true,
     "detail": ""
-  },
-  {
-    "run": "desktop",
-    "name": "altitude meter reads 8,848m at the summit",
-    "pass": true,
-    "detail": "reads 8,848"
   },
   {
     "run": "desktop",
@@ -195,19 +189,19 @@
     "run": "mobile-motion",
     "name": "Path Dot rides down the trail",
     "pass": true,
-    "detail": "108 → 558px"
+    "detail": "107 → 710px"
   },
   {
     "run": "mobile-motion",
     "name": "Climb Dot hops node to node",
     "pass": true,
-    "detail": "nodes visited: 1,2,3,4,6"
+    "detail": "nodes visited: 0,2,3,5,6"
   },
   {
     "run": "mobile-motion",
-    "name": "Peaks elevator keeps pace on mobile",
+    "name": "Peaks range shows on mobile",
     "pass": true,
-    "detail": "car at 433px"
+    "detail": "3 peaks"
   },
   {
     "run": "mobile-motion",
@@ -225,7 +219,7 @@
     "run": "continuity-desktop",
     "name": "a Dot is on screen all the way down",
     "pass": true,
-    "detail": "27/27 positions"
+    "detail": "28/28 positions"
   },
   {
     "run": "continuity-desktop",
@@ -237,7 +231,7 @@
     "run": "continuity-mobile",
     "name": "a Dot is on screen all the way down",
     "pass": true,
-    "detail": "34/34 positions"
+    "detail": "28/28 positions"
   },
   {
     "run": "continuity-mobile",

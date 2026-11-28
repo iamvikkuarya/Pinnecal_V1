@@ -1,34 +1,29 @@
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Serif } from "next/font/google";
 
 /**
- * Fonts are downloaded at build time and self-hosted by next/font:
+ * Two families, downloaded at build time and self-hosted by next/font:
  * subset, preloaded and using font-display: swap (brief §11).
  *
- * TODO: confirm — these are free (OFL) defaults chosen to match the brief:
- *   Display: Fraunces  — editorial high-contrast serif with character
- *   Body/UI: Geist     — clean grotesk for paragraphs, nav and forms
- *   Mono:    Geist Mono — labels, code, altitude meter
- * If a licensed face is chosen (e.g. PP Editorial New), swap to next/font/local here.
+ *   Bricolage Grotesque — everything: headlines (600), body, UI, labels and code.
+ *                         Its optical-size axis adapts the shapes from 12px text to
+ *                         96px headlines, so one family covers every size.
+ *   Instrument Serif    — italic, for accent words only (the hero's last words).
+ *
+ * Both are free (OFL). If a licensed face is chosen, swap to next/font/local here.
  */
-export const fontDisplay = Fraunces({
+export const fontSans = Bricolage_Grotesque({
   subsets: ["latin"],
   axes: ["opsz"],
   display: "swap",
-  variable: "--font-fraunces",
+  variable: "--font-bricolage",
 });
 
-export const fontSans = Geist({
+export const fontAccent = Instrument_Serif({
   subsets: ["latin"],
+  weight: "400",
+  style: "italic",
   display: "swap",
-  variable: "--font-geist",
+  variable: "--font-instrument-serif",
 });
 
-export const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-geist-mono",
-  // Mono is only used for small labels — don't compete with the hero for bandwidth.
-  preload: false,
-});
-
-export const fontVariables = [fontDisplay.variable, fontSans.variable, fontMono.variable].join(" ");
+export const fontVariables = [fontSans.variable, fontAccent.variable].join(" ");

@@ -1,10 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { ctaHref, whatsappHref } from "@/lib/site";
+import { useOtherPrimaryCtaVisible } from "@/lib/use-other-primary-cta";
 
 /**
  * Mobile/tablet sticky "Start a project" pill (brief §4 + §8), plus WhatsApp once a
@@ -17,36 +17,11 @@ import { ctaHref, whatsappHref } from "@/lib/site";
 export function StickyCta() {
   const pathname = usePathname();
   const onContact = pathname.startsWith("/contact");
-  const [othersVisible, setOthersVisible] = useState(true);
-
-  useEffect(() => {
-    if (onContact) return;
-    const targets = document.querySelectorAll(
-      '[data-cta="primary"]:not([data-cta-location="sticky"])',
-    );
-    const visible = new Set<Element>();
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        // Hidden CTAs (desktop nav, closed menu) have zero-size boxes that still report as
-        // "intersecting" — only count ones that are actually rendered.
-        const rendered = e.boundingClientRect.width > 0 && e.boundingClientRect.height > 0;
-        if (e.isIntersecting && rendered) visible.add(e.target);
-        else visible.delete(e.target);
-      }
-      setOthersVisible(visible.size > 0);
-    });
-    targets.forEach((t) => io.observe(t));
-    // No other CTA on this page: show the pill (the observer won't call back with nothing to watch).
-    const frame = targets.length === 0 ? requestAnimationFrame(() => setOthersVisible(false)) : 0;
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [pathname, onContact]);
+  // Starts hidden until measured, so it never flashes over a hero CTA.
+  const hidden = useOtherPrimaryCtaVisible("sticky", pathname, { enabled: !onContact });
 
   if (onContact) return null;
   const wa = whatsappHref();
-  const hidden = othersVisible;
 
   return (
     <aside

@@ -13,8 +13,8 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
           minHeight: "100vh",
           display: "grid",
           placeItems: "center",
-          background: "#f6f1e7",
-          color: "#1e1e1e",
+          background: "#ffffff",
+          color: "#000000",
           fontFamily: "Georgia, serif",
           padding: "2rem",
         }}

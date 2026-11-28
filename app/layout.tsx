@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f1e7", // TODO: confirm (matches --pn-cream)
+  themeColor: "#ffffff", // matches --pn-white
   colorScheme: "light",
 };
 

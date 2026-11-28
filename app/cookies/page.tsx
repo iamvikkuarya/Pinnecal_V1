@@ -43,6 +43,19 @@ const ESSENTIAL = [
     lasts: "Until you change it or clear it",
   },
   {
+    name: "pn-process-pack",
+    where: "Local storage",
+    purpose: "Remembers what you ticked on the Process page’s packing lists.",
+    lasts: "Until you clear it",
+  },
+  {
+    name: "pn-brief-note",
+    where: "Session storage",
+    purpose:
+      "Carries the note you just sent to the thank-you page, to show it as a postcard. Never sent anywhere.",
+    lasts: "Until you close the tab",
+  },
+  {
     name: "pn-sound",
     where: "Local storage",
     purpose: "Remembers whether you turned the ambient sound on.",

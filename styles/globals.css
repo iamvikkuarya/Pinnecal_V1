@@ -27,20 +27,24 @@
   --color-white: #fff;
   --color-black: #000;
 
-  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* Two families: Bricolage Grotesque (everything) + Instrument Serif italic (accent
+     words only). --font-mono is kept as a token for code and figures, but set in
+     Bricolage so the page stays at two families. */
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-accent: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
 
   /* Fluid type — headline up to ~120px desktop, ~44px mobile (brief §2). */
   --text-display: clamp(2.75rem, 1.6rem + 5.6vw, 7.5rem);
   --text-display--line-height: 0.95;
-  --text-display--letter-spacing: -0.025em;
+  --text-display--letter-spacing: -0.035em;
   --text-h1: clamp(2.5rem, 1.75rem + 3.6vw, 5.25rem);
   --text-h1--line-height: 1;
-  --text-h1--letter-spacing: -0.02em;
+  --text-h1--letter-spacing: -0.03em;
   --text-h2: clamp(2rem, 1.5rem + 2.2vw, 3.5rem);
   --text-h2--line-height: 1.05;
-  --text-h2--letter-spacing: -0.015em;
+  --text-h2--letter-spacing: -0.025em;
   --text-h3: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
   --text-h3--line-height: 1.2;
   --text-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
@@ -81,14 +85,22 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* No sideways scroll, ever: decoration that reaches past the screen edge (a sun's
+     glow, a label near the edge) is trimmed at the page. `clip`, not `hidden`, so the
+     pinned scenes and sticky elements keep working. */
+  main,
+  footer {
+    overflow-x: clip;
+  }
+
+  /* Display type: Bricolage Grotesque, bold. */
   h1,
   h2,
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 600;
     text-wrap: balance;
-    font-optical-sizing: auto;
   }
 
   p {
@@ -100,7 +112,7 @@
     color: var(--pn-bg);
   }
 
-  /* Visible focus everywhere (WCAG 2.4.7 / 2.4.13). Charcoal, never orange — orange fails 3:1 on cream. */
+  /* Visible focus everywhere (WCAG 2.4.7 / 2.4.13). Ink, never orange — orange is too faint on white for a focus ring. */
   :focus-visible {
     outline: 2px solid var(--pn-focus);
     outline-offset: 3px;
@@ -120,9 +132,11 @@
 }
 
 @layer components {
-  /* Small mono label used for eyebrows, meta and the altitude meter. */
+  /* Small mono label used for eyebrows, meta, altitudes and code. */
   .label {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-label);
     line-height: var(--text-label--line-height);
     letter-spacing: var(--text-label--letter-spacing);
@@ -318,66 +332,242 @@ html.preload.preload-skip .preloader {
   }
 }
 
-/* The Climb's Dot exists whenever JS runs; its position depends on the mode. */
-.js [data-scene="climb"] [data-climb-dot] {
-  display: block;
+/* ==========================================================================
+   The Climb (brief §5 Stage 3): "Every route to the top." A line-work 3D mountain,
+   one trail per service, all reaching the summit (components/scenes/TheClimb.tsx,
+   lib/mountain3d.ts, motion/climb.ts, motion/mountain.ts).
+   Default (mobile, reduced motion, no JS): the mountain, then the full list of services.
+   Desktop + motion: the scene pins and the services become a route card.
+   ========================================================================== */
+/* Route numbers on the server's still mountain (the live one draws its own). */
+.climb-route-num {
+  font-family: var(--font-mono);
+  font-size: 21px;
+  letter-spacing: 0.08em;
+  fill: var(--pn-ink-soft);
+}
+/* The still mountain steps aside once the live one is drawing. */
+[data-mountain-frame][data-live] [data-mountain-still] {
+  display: none;
 }
 
-/* ==========================================================================
-   The Climb (brief §5 Stage 3): a vertical stack by default (mobile, reduced
-   motion, no JS). On desktop with motion it becomes a pinned horizontal trail
-   where nodes bloom open as the Dot lands on them.
-   ========================================================================== */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .js [data-scene="climb"] {
-    --climb-dot-x: 28vw;
-    --climb-card: 19rem;
+/* Once the motion runs, the list follows the map: the active service is ink, the
+   rest ink-soft (AA on every sky). */
+.js
+  [data-scene="climb"][data-motion]
+  [data-node]:not([data-active]):not(:hover):not(:focus-within)
+  :is(h3, .label) {
+  color: var(--pn-ink-soft);
+}
+.js [data-scene="climb"][data-motion] [data-node][data-active] .label {
+  color: var(--pn-ink);
+}
+
+/* Everything below that changes the list's layout waits for [data-motion], which
+   SceneMotion sets once the scene's motion is running. Until then (and if it never
+   loads) the services show as a plain list: nothing is hidden behind a script. */
+
+/* Mobile with motion: give each service enough scroll for its route to draw, centred in
+   its slot so the active one (crossing the middle of the screen) is the one you read. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  [data-scene="climb"][data-motion] .climb-list {
+    gap: 0;
   }
+  [data-scene="climb"][data-motion] .climb-node {
+    display: flex;
+    min-height: 26svh;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* The map is a card that stays on screen while the services scroll beneath. */
+  .climb-map {
+    padding: 0.75rem;
+    border: 1px solid rgb(119 119 117 / 0.4);
+    border-radius: var(--pn-radius-md);
+    background: var(--pn-surface);
+    box-shadow: 0 18px 40px -30px rgb(30 30 30 / 0.5);
+  }
+  /* Service names are tap targets: 44px tall. */
+  .climb-node h3 a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Never taller than the screen leaves room for (desktop). */
+  .climb-map-frame {
+    max-width: calc((100svh - var(--pn-header-h) - 14rem) * 1000 / 740);
+  }
+}
+
+/* Big screens: the mountain grows with the screen's height and spreads left into the
+   empty margin (an illustration may leave the text column; text never does), keeping
+   6rem clear of the screen's edge. Anchored to its column's right edge, so it never
+   reaches the route card. */
+@media (min-width: 1536px) {
+  .climb-map {
+    justify-self: end;
+    width: min(
+      calc((100svh - var(--pn-header-h) - 13rem) * 1000 / 740),
+      calc(100% + (100vw - var(--pn-max)) / 2 - 6rem)
+    );
+  }
+  .climb-map .climb-map-frame {
+    max-width: none;
+  }
+}
+
+/* Landscape phones and small tablets: mountain and services side by side (as on
+   desktop), the mountain sized to the screen's height so it never covers the list. */
+@media (max-width: 1023px) and (orientation: landscape) {
+  .climb-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+  }
+  .climb-map {
+    width: 100%;
+    max-width: calc((100svh - var(--pn-header-h) - 2.5rem) * 1000 / 740 + 1.5rem);
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .js [data-scene="climb"] [data-climb-pin] {
     display: flex;
     min-height: 100svh;
     flex-direction: column;
     justify-content: center;
-    overflow: hidden;
+    padding-block: calc(var(--pn-header-h) + 1.5rem) 1.5rem;
   }
-  .js [data-scene="climb"] [data-climb-track] {
-    display: flex;
-    width: max-content;
-    max-width: none;
-    margin-inline: 0;
-    gap: 3.5rem;
-    padding-left: calc(var(--climb-dot-x) - 2rem);
-    padding-right: calc(100vw - var(--climb-dot-x) - var(--climb-card) + 2rem);
+  /* The route card: every service sits in the same grid cell; only the active one shows,
+     large, and each new route brings its card in (fade + rise; the old one fades out
+     first). Inactive cards stay focusable: focusing one scrolls to its route (climb.ts)
+     and :focus-within shows it. */
+  [data-scene="climb"][data-motion] .climb-list {
+    gap: 0;
   }
-  .js [data-scene="climb"] [data-node] {
-    width: var(--climb-card);
-  }
-  .js [data-scene="climb"] [data-climb-trail] {
-    display: block;
-  }
-  /* Body bottom (90% of the 1.25× box) rests on the top of the node circles. */
-  .js [data-scene="climb"] [data-climb-dot] {
-    left: var(--climb-dot-x);
-    top: calc(var(--climb-dot-size) * -1.125);
-    translate: -50% 0;
-  }
-  /* Inactive nodes stay legible (AA contrast): the name softens to ink-soft and the
-     summary + link fade out until the node is reached, hovered or focused. */
-  .js [data-scene="climb"] [data-node]:not([data-active]):not(:focus-within) [data-node-body] {
-    transform: translateY(0.75rem);
-  }
-  .js [data-scene="climb"] [data-node]:not([data-active]):not(:focus-within) [data-node-body] h3 {
-    color: var(--pn-ink-soft);
-  }
-  .js
-    [data-scene="climb"]
-    [data-node]:not([data-active]):not(:focus-within):not(:hover)
-    [data-node-more] {
+  [data-scene="climb"][data-motion] .climb-node {
+    grid-area: 1 / 1;
     opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+    pointer-events: none;
+    transition:
+      opacity 0.3s linear,
+      transform 0.5s var(--pn-ease-out);
   }
-  .js [data-scene="climb"] [data-node]:not([data-active]):not(:focus-within) [data-node-circle] {
-    transform: scale(0.6);
+  [data-scene="climb"][data-motion] .climb-node:is([data-active], :focus-within) {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0.12s;
   }
+  [data-scene="climb"][data-motion] .climb-row {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  [data-scene="climb"][data-motion] .climb-node .label {
+    width: auto;
+  }
+  [data-scene="climb"][data-motion] .climb-of {
+    display: inline;
+  }
+  [data-scene="climb"][data-motion] .climb-node h3 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+  }
+  [data-scene="climb"][data-motion] [data-node-summary] {
+    margin-top: 1.25rem;
+    padding-left: 0;
+    max-width: 26rem;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  /* Route progress: seven stops under the card, joined by dashes. Each stop is a button
+     that takes you to its route; hovering or focusing one names it and lights its route. */
+  [data-scene="climb"][data-motion] .climb-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2.25rem;
+    margin-left: -8.5px; /* the first dot lines up with the card's left edge */
+  }
+  .climb-step {
+    position: relative;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 999px;
+  }
+  /* The dashes between stops. */
+  .climb-step + .climb-step::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: calc(50% + 10px);
+    width: calc(0.75rem + 8px);
+    border-top: 1.25px dashed var(--pn-line);
+  }
+  .climb-step-dot {
+    width: 11px;
+    height: 11px;
+    border: 1.25px solid var(--pn-ink-soft);
+    border-radius: 999px;
+    background: var(--pn-node-fill);
+    transition: scale 0.2s var(--pn-ease-out);
+  }
+  .climb-step:hover .climb-step-dot {
+    scale: 1.25;
+  }
+  .climb-step[data-state="done"] .climb-step-dot {
+    border-color: var(--pn-ink-soft);
+    background: var(--pn-ink-soft);
+  }
+  .climb-step[data-state="active"] .climb-step-dot {
+    border-color: var(--pn-ink);
+    background: var(--pn-ink);
+    box-shadow:
+      0 0 0 4px var(--pn-node-fill),
+      0 0 0 5.25px var(--pn-ink);
+  }
+  /* The service's name, above the stop, on hover and keyboard focus. */
+  .climb-step::after {
+    content: attr(data-name);
+    position: absolute;
+    bottom: calc(100% + 0.35rem);
+    left: 50%;
+    padding: 0.3rem 0.55rem;
+    border-radius: var(--pn-radius-sm);
+    background: var(--pn-ink);
+    color: var(--pn-bg);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-50%, 0.25rem, 0);
+    transition:
+      opacity 0.15s linear,
+      transform 0.2s var(--pn-ease-out);
+  }
+  .climb-step:is(:hover, :focus-visible)::after {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* The progress row and the "Route 0N / 07" wording only exist for the pinned desktop card. */
+.climb-progress,
+.climb-of {
+  display: none;
 }
 
 /* Custom cursor (components/extras/cursor.ts) — only while the module is running. */
@@ -423,10 +613,10 @@ html.has-custom-cursor
 }
 /* Over the night footer (cursor.ts toggles this). */
 .cursor-on-dark .pn-cursor-dot {
-  background: var(--pn-cream);
+  background: var(--pn-cream-logo);
 }
 .cursor-on-dark .pn-cursor-ring {
-  border-color: rgb(246 241 231 / 0.6);
+  border-color: rgb(242 240 233 / 0.6);
 }
 
 /* Blueprint Room (desktop, while it builds): one caption at a time, stacked in one
@@ -449,6 +639,73 @@ html.has-custom-cursor
     opacity: 0;
     transform: translateY(0.5rem);
   }
+}
+
+/* The Blueprint Room's drafting table (components/scenes/BlueprintRoom.tsx): a faint
+   blueprint grid, fading out toward the edges, and dimension lines on the window. */
+/* On a layer behind the content: the fade mask must not touch the text or the window. */
+.bp-grid {
+  position: relative;
+  isolation: isolate;
+}
+.bp-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(119 119 117 / 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(119 119 117 / 0.13) 1px, transparent 1px),
+    linear-gradient(to right, rgb(119 119 117 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(119 119 117 / 0.07) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 75% 70% at 60% 50%, black 35%, transparent 80%);
+}
+.bp-dim {
+  position: absolute;
+  border-color: var(--pn-line);
+}
+/* Horizontal: under the window, with end ticks. */
+.bp-dim-x {
+  inset-inline: 0;
+  top: calc(100% + 16px);
+  height: 9px;
+  border-inline: 1px solid var(--pn-line);
+  background: linear-gradient(var(--pn-line), var(--pn-line)) center / 100% 1px no-repeat;
+}
+/* Vertical: left of the window, with end ticks. */
+.bp-dim-y {
+  inset-block: 0;
+  right: calc(100% + 16px);
+  width: 9px;
+  border-block: 1px solid var(--pn-line);
+  background: linear-gradient(var(--pn-line), var(--pn-line)) center / 1px 100% no-repeat;
+}
+/* Labels sit beside their line (no background patch on the tinted sky). */
+.bp-dim-label {
+  position: absolute;
+  color: var(--pn-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.bp-dim-x .bp-dim-label {
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.bp-dim-y .bp-dim-label {
+  top: 50%;
+  right: calc(100% + 2px);
+  transform: translateY(-50%) rotate(-90deg);
+  transform-origin: 100% 50%;
 }
 
 /* FAQ answers ease in when opened (transform + opacity only). */
@@ -564,7 +821,228 @@ html.has-custom-cursor
   will-change: transform;
 }
 
+/* ---------- The Path (Stage 2): waymarks and the summit (motion/path.ts) ---------- */
+/* A waymark: an ink pin ringed in cream, like a marker on a trail map. path.ts places
+   its wrapper ([data-path-mark], GSAP owns that transform); the pin pops in (scale,
+   springy) when the Dot passes. */
+.path-mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--pn-ink);
+  border: 3.5px solid var(--pn-node-fill);
+  box-shadow: 0 0 0 1.25px var(--pn-ink-soft);
+  scale: 0;
+  transition: scale 0.5s var(--pn-ease-dot);
+}
+[data-path-mark][data-on] .path-mark {
+  scale: 1;
+}
+/* The summit fades in with the last stretch of the path (opacity set per scroll frame by
+   path.ts); hidden until then when JS runs, so it doesn't flash before the motion loads. */
+.js [data-path-peak] {
+  opacity: 0;
+}
+/* The Dot takes the summit marker's place when it arrives. */
+.path-summit {
+  transition:
+    scale 0.35s var(--pn-ease-out),
+    opacity 0.25s linear;
+}
+[data-path-peak][data-reached] .path-summit {
+  scale: 0.4;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .path-mark,
+  .path-summit {
+    transition: none;
+  }
+}
+
+/* ---------- Stage 4: the ridgeline range (components/scenes/PeaksConquered.tsx) ----------
+   Each row carries its own weight (inline, lib/ridgeline.ts). The range fades out at its
+   left and right edges like a panorama (the mask sits on the drawing only, never on the
+   sun's glow). A peak in focus — its label or the peak itself hovered or focused —
+   fades its ink highlight in, with its leader line and ▲. */
+.ridge-layer {
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+}
+[data-ridge-glow] {
+  opacity: 0;
+  transition: opacity 0.35s var(--pn-ease-out);
+}
+.ridge-leader {
+  background: var(--pn-line);
+  transition: background-color 0.2s linear;
+}
+.ridge-summit path {
+  fill: var(--pn-node-fill);
+  stroke: var(--pn-ink-soft);
+  transition:
+    fill 0.2s linear,
+    stroke 0.2s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ridge-glow],
+  .ridge-leader,
+  .ridge-summit path {
+    transition: none;
+  }
+}
+/* One rule per project position (the range shows up to six). */
+#peaks:has(:is([data-peak-label="0"], [data-peak-hit="0"]):is(:hover, :focus-within))
+  [data-ridge-glow="0"],
+#peaks:has(:is([data-peak-label="1"], [data-peak-hit="1"]):is(:hover, :focus-within))
+  [data-ridge-glow="1"],
+#peaks:has(:is([data-peak-label="2"], [data-peak-hit="2"]):is(:hover, :focus-within))
+  [data-ridge-glow="2"],
+#peaks:has(:is([data-peak-label="3"], [data-peak-hit="3"]):is(:hover, :focus-within))
+  [data-ridge-glow="3"],
+#peaks:has(:is([data-peak-label="4"], [data-peak-hit="4"]):is(:hover, :focus-within))
+  [data-ridge-glow="4"],
+#peaks:has(:is([data-peak-label="5"], [data-peak-hit="5"]):is(:hover, :focus-within))
+  [data-ridge-glow="5"] {
+  opacity: 1;
+}
+#peaks:has(:is([data-peak-label="0"], [data-peak-hit="0"]):is(:hover, :focus-within))
+  [data-ridge-leader="0"],
+#peaks:has(:is([data-peak-label="1"], [data-peak-hit="1"]):is(:hover, :focus-within))
+  [data-ridge-leader="1"],
+#peaks:has(:is([data-peak-label="2"], [data-peak-hit="2"]):is(:hover, :focus-within))
+  [data-ridge-leader="2"],
+#peaks:has(:is([data-peak-label="3"], [data-peak-hit="3"]):is(:hover, :focus-within))
+  [data-ridge-leader="3"],
+#peaks:has(:is([data-peak-label="4"], [data-peak-hit="4"]):is(:hover, :focus-within))
+  [data-ridge-leader="4"],
+#peaks:has(:is([data-peak-label="5"], [data-peak-hit="5"]):is(:hover, :focus-within))
+  [data-ridge-leader="5"] {
+  background: var(--pn-ink);
+}
+#peaks:has(:is([data-peak-label="0"], [data-peak-hit="0"]):is(:hover, :focus-within))
+  [data-ridge-summit="0"]
+  path,
+#peaks:has(:is([data-peak-label="1"], [data-peak-hit="1"]):is(:hover, :focus-within))
+  [data-ridge-summit="1"]
+  path,
+#peaks:has(:is([data-peak-label="2"], [data-peak-hit="2"]):is(:hover, :focus-within))
+  [data-ridge-summit="2"]
+  path,
+#peaks:has(:is([data-peak-label="3"], [data-peak-hit="3"]):is(:hover, :focus-within))
+  [data-ridge-summit="3"]
+  path,
+#peaks:has(:is([data-peak-label="4"], [data-peak-hit="4"]):is(:hover, :focus-within))
+  [data-ridge-summit="4"]
+  path,
+#peaks:has(:is([data-peak-label="5"], [data-peak-hit="5"]):is(:hover, :focus-within))
+  [data-ridge-summit="5"]
+  path {
+  fill: var(--pn-ink);
+  stroke: var(--pn-ink);
+}
+/* Depth: as the section scrolls by, the near ridgelines drift more than the far ones.
+   Each layer is its own composited element, so this never repaints the drawing. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-ridge-layer] {
+      animation: pn-ridge-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    [data-ridge-layer="0"] {
+      --ridge-drift: 6px;
+    }
+    [data-ridge-layer="1"] {
+      --ridge-drift: 16px;
+    }
+    [data-ridge-layer="2"] {
+      --ridge-drift: 30px;
+    }
+  }
+}
+@keyframes pn-ridge-drift {
+  from {
+    transform: translate3d(0, var(--ridge-drift), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--ridge-drift) * -1), 0);
+  }
+}
+
+/* The Dot's sun glow (hero, Stage 3): peach only behind the Dot. */
+.sun-glow {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--pn-peach) 85%, transparent),
+    color-mix(in srgb, var(--pn-peach) 25%, transparent) 45%,
+    transparent 68%
+  );
+  /* The glow belongs to the Dot: it shows only while the Dot beside it is on screen
+     (the Dot hops in from the previous stage, and hides itself with visibility). */
+  opacity: 0;
+  transition: opacity 0.6s var(--pn-ease-out);
+}
+:has(> .sun-glow):has([data-dot-actor]:not([style*="visibility: hidden"])) > .sun-glow {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun-glow {
+    transition: none;
+  }
+}
+
 /* ---------- Hero (Base Camp) ---------- */
+/* Short laptop screens (a 1280×720 or 1366×768 laptop leaves ~600–660px for the page
+   once the browser's bars are drawn): the hero still fits one screen, ranges included —
+   the headline scales with the screen's height and the steps tighten. */
+@media (min-width: 1024px) and (max-height: 760px) {
+  #base-camp .hero-content {
+    padding-top: 1rem;
+  }
+  #base-camp h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(3rem, 11vh, 5.5rem);
+  }
+  #base-camp .hero-sub {
+    margin-top: 0.75rem;
+    max-width: 40rem;
+  }
+  #base-camp .hero-actions {
+    margin-top: 1.25rem;
+  }
+  #base-camp .hero-trust {
+    margin-top: 1rem;
+  }
+  #base-camp .hero-ranges {
+    min-height: 8rem;
+  }
+}
+
+/* Short landscape screens (a phone turned sideways, ≤ 500px tall): the hero still fits
+   one screen — smaller headline, tighter steps, no logo strip, a shorter range. */
+@media (max-height: 500px) {
+  #base-camp .hero-content {
+    padding-top: 0.75rem;
+  }
+  #base-camp h1 {
+    margin-top: 0.5rem;
+    font-size: clamp(2rem, 11vh, 3.25rem);
+  }
+  #base-camp .hero-sub {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+  #base-camp .hero-actions {
+    margin-top: 1rem;
+  }
+  #base-camp .hero-trust,
+  #base-camp .hero-cue {
+    display: none;
+  }
+  #base-camp .hero-ranges {
+    min-height: 6rem;
+  }
+}
 /* "Let's climb" cue: a short line with a segment travelling down it. */
 .scroll-cue {
   position: relative;
@@ -654,4 +1132,1606 @@ html.has-custom-cursor
   100% {
     transform: translate3d(0, 100%, 0);
   }
+}
+
+/* Stage 7's view from the summit (components/scenes/Summit.tsx): the next peak is a
+   dashed plan until an enquiry is sent, then it inks in and its label changes. */
+.summit-line {
+  stroke: var(--pn-line);
+  stroke-width: 1.25px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.next-peak-ink {
+  opacity: 0;
+}
+.next-peak-plan,
+.next-peak-ink {
+  transition: opacity 0.9s var(--pn-ease-out);
+}
+.next-peak-marker {
+  fill: var(--pn-node-fill);
+  stroke: var(--pn-ink-soft);
+  transition:
+    fill 0.6s linear,
+    stroke 0.6s linear;
+}
+[data-celebrate] .next-peak-plan {
+  opacity: 0;
+}
+[data-celebrate] .next-peak-ink {
+  opacity: 1;
+}
+[data-celebrate] .next-peak-marker {
+  fill: var(--pn-ink);
+  stroke: var(--pn-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .next-peak-plan,
+  .next-peak-ink,
+  .next-peak-marker {
+    transition: none;
+  }
+}
+
+/* The form is the climb (components/scenes/SummitClimb.tsx): the Dot walks the route
+   to the next peak as the enquiry is filled in, and the waypoints it has passed fill. */
+.summit-walker {
+  transition: translate 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.summit-waypoint {
+  fill: var(--pn-node-fill);
+  stroke: var(--pn-ink-soft);
+  stroke-width: 1.25px;
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill 0.3s linear,
+    stroke 0.3s linear;
+}
+.summit-waypoint[data-on] {
+  fill: var(--pn-ink);
+  stroke: var(--pn-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .summit-walker,
+  .summit-waypoint {
+    transition: none;
+  }
+}
+
+/* ---------- Home rhythm (app/page.tsx) ----------
+   The home runs a tighter rhythm between stages than other pages. */
+.home-ascent {
+  --pn-section: clamp(2.5rem, 4vw, 3.75rem);
+}
+
+/* Stage 5 on landscape phones and small tablets: heading and captions on the left, the
+   building window on the right (sticky), sized so the whole window fits the screen's
+   height — on a short screen a full-width window would cover everything. */
+@media (max-width: 1023px) and (orientation: landscape) {
+  .bp-grid-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: start;
+    column-gap: 2rem;
+    row-gap: 1.5rem;
+  }
+  .bp-head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .bp-captions {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .bp-window-wrap {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 100%;
+    max-width: calc((100svh - var(--pn-header-h) - 4.5rem) * 1.6);
+    justify-self: end;
+  }
+}
+
+/* The guide Dot on short landscape screens (components/dot/DotStage.tsx): bottom-left
+   would sit on the content at this height, so it docks in the header's empty middle,
+   between the logo and the menu button. */
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  .dot-guide {
+    top: calc((var(--pn-header-h) - var(--guide) * 1.25) / 2);
+    bottom: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
+/* ---------- Rising headings (components/motion/RiseHeading.tsx) ----------
+   Each word slides up from behind its own line as it scrolls into view, a little after
+   the word before it — so a heading reveals line by line. Scroll-driven, transform
+   only; without support or under reduced motion the words simply sit in place. */
+.rise-word {
+  display: inline-block;
+  /* clip, not hidden: hidden would make each word its own scroll container and
+     break the view timeline. The padding keeps descenders (g, p, y) unclipped. */
+  overflow: clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  vertical-align: bottom;
+}
+.rise-word > span {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise-word > span {
+      animation: pn-rise-word linear both;
+      animation-timeline: view();
+      animation-range: entry calc(20% + var(--w) * 6%) cover calc(22% + var(--w) * 2%);
+    }
+  }
+}
+@keyframes pn-rise-word {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ---------- Scenes arriving (#2) ----------
+   Each scene's main visual eases in as it scrolls into view, so the page reads as one
+   continuous climb rather than blocks that are simply there. Scroll-driven, opacity
+   (and transform where nothing measures the element); pinned and measured scenes
+   (mountain, blueprint window, peaks labels + ridges) only fade, so nothing they
+   measure moves. Without support or under reduced motion: simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .arrive-fade {
+      animation: pn-arrive-fade linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    .arrive {
+      animation: pn-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes pn-arrive-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pn-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 2.5rem, 0) scale(0.985);
+  }
+}
+
+/* ---------- Trail links (#4) ----------
+   The small "All work →" style links: on hover the arrow takes a step forward (same
+   timing as the nav underline, 300ms expo-out); on press the link dips. Label links
+   also draw a hairline under themselves, like the nav. Transform only. */
+.link-trail {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  transition: transform 150ms var(--pn-ease-out);
+}
+.link-trail:active {
+  transform: scale(0.97);
+}
+.link-arrow {
+  display: inline-block;
+  transition: transform 300ms var(--pn-ease-out);
+}
+.link-trail:hover .link-arrow,
+.link-trail:focus-visible .link-arrow {
+  transform: translateX(0.3em);
+}
+.link-trail.label::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.35em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms var(--pn-ease-out);
+}
+.link-trail.label:hover::after,
+.link-trail.label:focus-visible::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .link-trail,
+  .link-arrow,
+  .link-trail.label::after {
+    transition: none;
+  }
+}
+
+/* ---------- Stage 6: base camp radio (components/scenes/Voices.tsx) ----------
+   An altitude rail (Camp I at the foot, the summit above) and a transmission panel
+   showing one quote at a time. Without JS: the rail is hidden and the entries stack. */
+.voices-rail {
+  display: none;
+}
+[data-voices-ready] .voices-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  padding-block: 0.5rem;
+}
+.voices-rail::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 1rem;
+  bottom: 1rem;
+  width: 1px;
+  background: repeating-linear-gradient(to bottom, var(--pn-ink-soft) 0 4px, transparent 4px 9px);
+  opacity: 0.5;
+}
+.voices-rail-fill {
+  position: absolute;
+  left: 8px;
+  width: 1px;
+  height: 0;
+  background: var(--pn-ink);
+  transition:
+    height 0.9s var(--pn-ease-out),
+    bottom 0.9s var(--pn-ease-out);
+}
+.voices-summit {
+  position: absolute;
+  left: 0;
+  top: -1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--pn-ink-soft);
+}
+.voices-camp {
+  position: relative;
+  display: grid;
+  grid-template-columns: 17px 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding-block: 0.625rem;
+  text-align: left;
+  color: var(--pn-ink-soft);
+  cursor: pointer;
+}
+.voices-camp i {
+  position: relative;
+  z-index: 1;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: var(--pn-bg);
+  transition: transform 0.4s var(--pn-ease-out);
+}
+.voices-camp b {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: transform 0.4s var(--pn-ease-out);
+}
+.voices-camp small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.voices-camp:hover {
+  color: var(--pn-ink);
+}
+.voices-camp:hover i {
+  transform: scale(1.12);
+}
+.voices-camp[aria-pressed="true"] {
+  color: var(--pn-ink);
+}
+.voices-camp[aria-pressed="true"] i {
+  background: var(--pn-ink);
+  transform: scale(1.3);
+  box-shadow: 0 0 0 6px rgb(30 30 30 / 0.08);
+}
+.voices-camp[aria-pressed="true"] b {
+  transform: translateX(3px);
+}
+
+.voices-air {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 27rem;
+  padding: 1.6rem clamp(1.375rem, 3.4vw, 3rem) 1.5rem;
+  border: 1px solid rgb(119 119 117 / 0.3);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--pn-surface) 70%, transparent);
+}
+/* The Dot's warm light, in the panel's corner where it perches. Clipped to the panel. */
+.voices-air::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    22rem 22rem at calc(100% - 3rem) 0,
+    rgb(255 190 150 / 0.4),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.voices-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.voices-live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pn-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voices-live::before {
+    animation: pn-voices-blink 1.4s infinite;
+  }
+}
+@keyframes pn-voices-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.voices-stack {
+  position: relative;
+  display: grid;
+  flex: 1;
+  gap: 2.5rem;
+}
+.voices-entry {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: 2.25rem;
+}
+.voices-quote {
+  max-width: 25ch;
+  margin-bottom: 2.25rem;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: clamp(2.125rem, 1.2rem + 2.6vw, 3.625rem);
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  color: var(--pn-ink);
+}
+.voices-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.75rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgb(119 119 117 / 0.3);
+}
+/* With JS: one entry at a time, stacked in place. */
+[data-voices-ready] .voices-entry {
+  grid-area: 1 / 1;
+}
+[data-voices-ready] .voices-entry:not([data-on]) {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+[data-voices-ready] .voices-entry[data-on] {
+  transition: opacity 0.35s 0.15s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-voices-ready] .voices-entry .voices-quote,
+  [data-voices-ready] .voices-entry .voices-who {
+    transition:
+      transform 0.9s var(--pn-ease-out),
+      filter 0.6s var(--pn-ease-out);
+  }
+  [data-voices-ready] .voices-entry:not([data-on]) .voices-quote {
+    transform: translate3d(0, 1.25rem, 0);
+    filter: blur(6px);
+  }
+  [data-voices-ready] .voices-entry:not([data-on]) .voices-who {
+    transform: translate3d(0, 0.5rem, 0);
+  }
+  [data-voices-ready] .voices-entry[data-on] .voices-quote,
+  [data-voices-ready] .voices-entry[data-on] .voices-who {
+    transition-delay: 0.15s;
+  }
+}
+.voices-progress {
+  position: absolute;
+  inset: auto 14px 0;
+  height: 2px;
+  overflow: hidden;
+}
+.voices-progress i {
+  display: block;
+  height: 100%;
+  background: var(--pn-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Below desktop: the camps sit in a row above the panel. */
+@media (max-width: 1023px) {
+  [data-voices-ready] .voices-rail {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    padding-block: 0;
+  }
+  .voices-rail::before,
+  .voices-rail-fill,
+  .voices-summit {
+    display: none;
+  }
+}
+
+/* ---------- /work: expedition rows (components/work/WorkIndex.tsx) ----------
+   The image eases a little closer on hover; the arrow steps forward (link-trail). */
+.work-row-media > * {
+  transition: transform 0.9s var(--pn-ease-out);
+}
+@media (hover: hover) {
+  .work-row:hover .work-row-media > * {
+    transform: scale(1.025);
+  }
+  .work-row:hover .link-arrow {
+    transform: translateX(0.3em);
+  }
+  .work-row:hover .link-trail.label::after {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-row-media > * {
+    transition: none;
+  }
+}
+
+/* ---------- /work: the trail through the work (WorkIndex.tsx + motion/work.ts) ----------
+   Until the motion module draws the footpath, the trail column shows a plain dashed
+   line (also the no-JS view). */
+.work-trail-col::before {
+  content: "";
+  position: absolute;
+  left: 42%;
+  top: 1.25rem;
+  bottom: 2rem;
+  border-left: 2px dotted rgb(119 119 117 / 0.6);
+}
+[data-trail-ready] .work-trail-col::before {
+  display: none;
+}
+.work-trail-walker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  pointer-events: none;
+  will-change: translate;
+}
+.work-trail-col:not(:has(.work-trail-svg)) .work-trail-walker {
+  display: none;
+}
+.work-trail-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.work-trail-ahead {
+  fill: none;
+  stroke: var(--pn-ink-soft);
+  stroke-opacity: 0.6;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-trail-ahead {
+    animation: pn-trail-march 1.6s linear infinite;
+  }
+}
+@keyframes pn-trail-march {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+.work-trail-walked {
+  fill: none;
+  stroke: var(--pn-ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.work-camp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid var(--pn-ink);
+  border-radius: 50%;
+  background: var(--pn-bg);
+  cursor: pointer;
+  transition:
+    background-color 0.35s,
+    scale 0.35s var(--pn-ease-out);
+}
+.work-camp[data-passed] {
+  background: var(--pn-ink);
+}
+.work-camp[data-hover] {
+  scale: 1.35;
+  box-shadow: 0 0 0 6px rgb(30 30 30 / 0.08);
+}
+.work-camp:hover {
+  scale: 1.2;
+}
+.work-camp-num {
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--pn-ink-soft);
+}
+.work-camp[data-hover] .work-camp-num {
+  color: var(--pn-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-camp[data-pop] {
+    animation: pn-camp-pop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .work-camp[data-pop]::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--pn-ink);
+    border-radius: 50%;
+    animation: pn-camp-ring 0.8s ease-out forwards;
+  }
+}
+@keyframes pn-camp-pop {
+  35% {
+    transform: scale(1.45);
+  }
+}
+@keyframes pn-camp-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@media (max-width: 1023px) {
+  .work-camp-num {
+    display: none;
+  }
+}
+
+/* ---------- /services: the trail signpost (components/services/Signpost.tsx) ----------
+   A wooden post with arrow boards, alternating right and left; the panel beside it shows
+   the route being pointed at. Boards are solid painted signs (a clip-path arrow can't
+   carry an outline at the tip). Below desktop: the post on top, the panel under it. */
+.signpost-post::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -1rem;
+  bottom: 3.4rem;
+  width: 14px;
+  margin-left: -7px;
+  border: 1.5px solid var(--pn-ink);
+  border-radius: 3px;
+  background: var(--pn-wood, #e8dfcd);
+}
+.signpost-cap {
+  position: absolute;
+  left: 50%;
+  top: -1.75rem;
+  width: 22px;
+  height: 14px;
+  margin-left: -11px;
+  border: 1.5px solid var(--pn-ink);
+  border-radius: 4px 4px 2px 2px;
+  background: var(--pn-wood, #e8dfcd);
+}
+.signpost-ground {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 3.25rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--pn-ink);
+}
+.signpost-here {
+  position: absolute;
+  left: calc(50% + 1.75rem);
+  bottom: 3.4rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+.signpost-here .label {
+  padding-bottom: 0.4rem;
+}
+.signpost-board {
+  --tilt: 0deg;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 82%;
+  height: 3.6rem;
+  background: var(--pn-wood, #e8dfcd);
+  color: var(--pn-ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  rotate: var(--tilt);
+  transition:
+    translate 0.5s var(--pn-ease-out),
+    background-color 0.25s,
+    color 0.25s;
+}
+.signpost-board-r .signpost-board {
+  margin-left: 9%;
+  padding: 0 2.5rem 0 1.375rem;
+  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%);
+}
+.signpost-board-l .signpost-board {
+  margin-right: 9%;
+  flex-direction: row-reverse;
+  padding: 0 1.375rem 0 2.5rem;
+  text-align: right;
+  clip-path: polygon(26px 0, 100% 0, 100% 100%, 26px 100%, 0 50%);
+}
+.signpost-n {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--pn-ink-soft);
+  transition: color 0.25s;
+}
+.signpost-board:hover,
+.signpost-board:focus-visible {
+  translate: 6px 0;
+}
+.signpost-board-l .signpost-board:hover,
+.signpost-board-l .signpost-board:focus-visible {
+  translate: -6px 0;
+}
+.signpost-board:not([aria-current]):hover {
+  background: #ddd2bc;
+}
+/* clip-path hides the default focus ring: draw it inside the board, and darken it. */
+.signpost-board:focus-visible {
+  outline: none;
+  background: #cfc2a8;
+  box-shadow: inset 0 0 0 2px var(--pn-focus);
+}
+[data-signpost-ready] .signpost-board[aria-current] {
+  background: var(--pn-ink);
+  color: var(--pn-bg);
+}
+[data-signpost-ready] .signpost-board[aria-current] .signpost-n {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.signpost-panel {
+  position: relative;
+  display: grid;
+  min-height: 28rem;
+  border: 1px solid rgb(119 119 117 / 0.3);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--pn-surface) 75%, transparent);
+}
+@media (min-width: 1024px) {
+  .signpost-panel {
+    position: sticky;
+    top: calc(var(--pn-header-h) + 1.5rem);
+  }
+}
+.signpost-route {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  padding: 2.25rem clamp(1.5rem, 3vw, 2.75rem) 2rem;
+}
+.signpost-route:not([data-on]) {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signpost-route[data-swap] {
+    animation: pn-route-swap 0.55s var(--pn-ease-out);
+  }
+}
+@keyframes pn-route-swap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+.signpost-go {
+  transition: translate 0.2s var(--pn-ease-out);
+}
+.signpost-go:hover {
+  translate: 0 -2px;
+}
+.signpost-go:hover .link-arrow {
+  transform: translateX(0.3em);
+}
+.signpost-go:active {
+  scale: 0.97;
+}
+@media (max-width: 1023px) {
+  .signpost-board {
+    width: 92%;
+  }
+}
+
+/* ---------- /process: the itinerary + the climb (ProcessRoute.tsx, motion/process.ts) ----------
+   Default (no JS, below desktop): the itinerary alone. Desktop with the motion module
+   (data-climb-ready): the mountain panel stays beside it while you read. */
+.process-climb {
+  display: none;
+}
+@media (min-width: 1024px) {
+  [data-climb-ready].process-route {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: start;
+  }
+  [data-climb-ready] .process-climb {
+    position: sticky;
+    top: calc(var(--pn-header-h) + 1rem);
+    display: grid;
+    gap: 0.85rem;
+  }
+}
+.process-climb-scene {
+  position: relative;
+  width: min(100%, calc((100svh - var(--pn-header-h) - 11rem) * 1000 / 740));
+  aspect-ratio: 1000 / 740;
+}
+.process-climb-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.process-climb-walker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  pointer-events: none;
+  will-change: translate;
+}
+.process-climb-walker > * {
+  pointer-events: auto;
+}
+.process-climb-now {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.75rem;
+  border-top: 1.5px solid var(--pn-ink);
+}
+.process-jump {
+  min-width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-content: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--pn-line) 55%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pn-ink-soft);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+}
+.process-jump:hover,
+.process-jump[data-done] {
+  color: var(--pn-ink);
+  border-color: var(--pn-ink);
+}
+.process-jump[data-on] {
+  background: var(--pn-ink);
+  color: var(--pn-bg);
+  border-color: var(--pn-ink);
+}
+
+.process-camp {
+  border-bottom: 1px solid color-mix(in srgb, var(--pn-line) 45%, transparent);
+  scroll-margin-top: calc(var(--pn-header-h) + 1rem);
+}
+.process-camp summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 2rem;
+  padding-block: 2.25rem;
+  border-radius: 4px;
+}
+.process-camp summary::-webkit-details-marker {
+  display: none;
+}
+.process-camp-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.process-camp-what {
+  grid-column: 1;
+  max-width: 36rem;
+}
+.process-camp-plus {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: start;
+  margin-top: 0.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--pn-ink);
+  position: relative;
+  transition:
+    background-color 0.25s,
+    rotate 0.35s var(--pn-ease, ease);
+}
+.process-camp-plus::before,
+.process-camp-plus::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -6px;
+  background: var(--pn-ink);
+  transition: background-color 0.25s;
+}
+.process-camp-plus::after {
+  rotate: 90deg;
+}
+.process-camp summary:hover .process-camp-plus {
+  background: var(--pn-ink);
+}
+.process-camp summary:hover .process-camp-plus::before,
+.process-camp summary:hover .process-camp-plus::after {
+  background: var(--pn-bg);
+}
+.process-camp[open] .process-camp-plus {
+  rotate: 45deg;
+}
+.process-camp-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem 2.5rem;
+  padding-bottom: 2.75rem;
+}
+@media (max-width: 639px) {
+  .process-camp-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.process-pack {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--pn-surface);
+  border: 1px solid color-mix(in srgb, var(--pn-line) 35%, transparent);
+  border-radius: 6px;
+}
+.process-pack ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.6rem 1.5rem;
+}
+.process-pack label {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  cursor: pointer;
+}
+.process-pack input {
+  appearance: none;
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  border: 1.5px solid var(--pn-ink);
+  border-radius: 3px;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.process-pack input::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.3rem;
+  border: solid var(--pn-bg);
+  border-width: 0 0 2px 2px;
+  rotate: -45deg;
+  translate: 0 -1px;
+  scale: 0;
+  transition: scale 0.2s cubic-bezier(0.34, 1.6, 0.5, 1);
+}
+.process-pack input:checked {
+  background: var(--pn-ink);
+}
+.process-pack input:checked::after {
+  scale: 1;
+}
+.process-pack input:checked + span {
+  color: var(--pn-ink-soft);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .process-camp-plus,
+  .process-pack input::after,
+  .process-jump {
+    transition: none;
+  }
+}
+
+/* ---------- /about: the climb (AboutClimb.tsx, motion/about.ts) ----------
+   Default (no JS, below desktop): a night section that reads top to bottom. With the
+   motion module on desktop (data-climb-on): one pinned scene, night → sunrise. */
+.about-climb {
+  position: relative;
+}
+.about-stage {
+  position: relative;
+  padding-block: calc(var(--pn-header-h) + 4rem) 5rem;
+  display: grid;
+  gap: 3.5rem;
+}
+.about-canvas,
+.about-dot,
+.about-cue {
+  display: none;
+}
+.about-caps {
+  display: grid;
+  gap: 2.5rem;
+}
+.about-cap-huge {
+  margin-top: 0.6rem;
+  font-size: clamp(4rem, 11vw, 10rem);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  font-weight: 700;
+}
+.about-cap-title {
+  margin-top: 0.6rem;
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5.2vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.about-cap-sub {
+  margin-top: 1rem;
+  max-width: 30rem;
+  font-size: 1.125rem;
+  color: var(--pn-ink-soft);
+}
+.about-guides {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+.about-guide {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  gap: 0.4rem 0.9rem;
+  align-items: center;
+  padding: 0.9rem;
+  border-radius: 14px;
+  background: rgb(24 23 21 / 0.72);
+  border: 1px solid rgb(242 240 233 / 0.14);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.about-guide-photo {
+  position: relative;
+  width: 4.25rem;
+  height: 4.25rem;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1.5px solid var(--pn-ink);
+  background: var(--pn-surface);
+}
+.about-guide-fact {
+  grid-column: 1 / -1;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+@media (min-width: 1024px) {
+  [data-climb-on].about-climb {
+    height: 900svh;
+  }
+  [data-climb-on] .about-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0;
+    display: block;
+    overflow: hidden;
+  }
+  [data-climb-on] .about-canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  [data-climb-on] .about-dot {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    will-change: translate, scale;
+  }
+  [data-climb-on] .about-caps {
+    position: absolute;
+    inset: auto 0 clamp(3rem, 10vh, 6rem);
+    z-index: 3;
+    display: block;
+    pointer-events: none;
+  }
+  [data-climb-on] .about-cap {
+    position: absolute;
+    left: var(--pn-gutter);
+    right: var(--pn-gutter);
+    bottom: 0;
+    opacity: 0;
+    translate: 0 18px;
+    transition:
+      opacity 0.6s,
+      translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-climb-on] .about-cap[data-on] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  /* Daylight at the summit: the captions turn ink. */
+  [data-climb-on][data-day] .about-cap-day {
+    color: var(--pn-black);
+  }
+  [data-climb-on][data-day] .about-cap-day .text-ink-soft,
+  [data-climb-on][data-day] .about-cap-day .about-cap-sub {
+    color: var(--pn-grey-text);
+  }
+  [data-climb-on] .about-guides {
+    position: absolute;
+    top: 20svh;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    display: block;
+    pointer-events: none;
+  }
+  [data-climb-on] .about-guide {
+    position: absolute;
+    top: 0;
+    right: var(--pn-gutter);
+    width: 17.5rem;
+    color: var(--pn-cream-logo);
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 0.45s,
+      translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-climb-on] .about-guide[data-on] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  [data-climb-on] .about-cue {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    translate: -50% 0;
+    z-index: 3;
+    transition: opacity 0.4s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-climb-on] .about-cap,
+  [data-climb-on] .about-guide {
+    transition: none;
+  }
+}
+
+/* The header over the night: dark, light text (Header.tsx, data-night). */
+.site-header[data-night] {
+  --pn-bg: var(--pn-night);
+  --pn-surface: var(--pn-night-surface);
+  --pn-ink: var(--pn-cream-logo);
+  --pn-ink-soft: var(--pn-night-text-soft);
+  --pn-focus: var(--pn-cream-logo);
+  --pn-logo-node: var(--pn-cream-logo);
+  --pn-logo-wordmark: var(--pn-cream-logo);
+  background-color: transparent;
+  color: var(--pn-ink);
+}
+.site-header {
+  transition: background-color 0.4s;
+}
+
+/* /about: the summit register (milestones). */
+.about-register {
+  padding: 2rem clamp(1.25rem, 4vw, 3rem) 2.5rem;
+  background: var(--pn-surface);
+  border: 1px solid color-mix(in srgb, var(--pn-line) 40%, transparent);
+  border-radius: 6px;
+}
+.about-register li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--pn-line) 30%, transparent);
+}
+.about-register-entry {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.15;
+}
+.about-register-sig {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: 1.125rem;
+  color: var(--pn-ink-soft);
+}
+@media (max-width: 639px) {
+  .about-register li {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+  .about-register-sig {
+    grid-column: 2;
+  }
+}
+
+/* ---------- /contact: the note (BriefLetter.tsx) ---------- */
+.letter-note {
+  margin-top: 2.25rem;
+  max-width: 60rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  line-height: 1.6;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+/* A blank sized to its text: the input and a hidden copy of the text share one cell. */
+.letter-fit {
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+.letter-fit::after,
+.letter-fit > .letter-blank {
+  grid-area: 1 / 1;
+}
+.letter-fit::after {
+  content: attr(data-text);
+  visibility: hidden;
+  white-space: pre;
+  overflow: hidden;
+  padding: 0 0.15em;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  border-bottom: 2px solid transparent;
+}
+.letter-blank {
+  min-width: 2ch;
+  width: 100%;
+  padding: 0 0.15em;
+  border: 0;
+  border-bottom: 2px solid #cfcfcf;
+  background: transparent;
+  color: var(--pn-ink);
+  font: inherit;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.letter-blank::placeholder {
+  color: #737371;
+}
+.letter-blank:hover {
+  border-color: #9a9a98;
+}
+.letter-blank:focus,
+.letter-pick[aria-expanded="true"] {
+  border-color: var(--pn-accent);
+  background: rgb(255 91 39 / 0.06);
+}
+.letter-blank:focus-visible {
+  outline: 2px solid var(--pn-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.letter-blank.is-filled {
+  border-color: var(--pn-ink);
+}
+.letter-blank[aria-invalid="true"],
+.letter-blank[data-invalid] {
+  border-color: #c43d12;
+}
+.letter-pick {
+  cursor: pointer;
+  color: #737371;
+  line-height: inherit;
+}
+.letter-pick.is-filled {
+  color: var(--pn-ink);
+}
+.letter-pick:focus-visible {
+  outline: 2px solid var(--pn-focus);
+  outline-offset: 2px;
+}
+.letter-select {
+  font: 400 1.125rem/1.4 var(--font-sans);
+  letter-spacing: 0;
+  border: 1px solid var(--pn-line);
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  vertical-align: middle;
+}
+.letter-menu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 20;
+  min-width: 15rem;
+  padding: 0.5rem;
+  display: grid;
+  gap: 2px;
+  background: var(--pn-bg);
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px -18px rgb(0 0 0 / 0.3);
+  font: 500 1rem/1.3 var(--font-sans);
+  letter-spacing: 0;
+}
+.letter-menu > button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+.letter-menu > button:hover,
+.letter-menu > button:focus-visible {
+  background: var(--pn-surface);
+  outline: none;
+}
+.letter-menu > button[aria-checked="true"]::after {
+  content: "✓";
+}
+.letter-menu-seg {
+  display: flex;
+  gap: 4px;
+  padding: 0.25rem 0.25rem 0.5rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid #eee;
+}
+.letter-menu-seg button {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--pn-ink-soft);
+  cursor: pointer;
+}
+.letter-menu-seg button[aria-pressed="true"] {
+  background: var(--pn-ink);
+  color: var(--pn-bg);
+}
+.letter-sign {
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #eee;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+.letter.is-sent .letter-note {
+  opacity: 0.5;
+  transition: opacity 0.5s;
+}
+
+/* ---------- /contact/thank-you: the postcard (Postcard.tsx) ---------- */
+.postcard-scene {
+  /* The whole card fits on the first screen, under the title (1.6 = its aspect). */
+  width: min(100%, 44rem, calc((100svh - var(--pn-header-h) - 19rem) * 1.6));
+  margin-inline: auto;
+  perspective: 1800px;
+}
+.postcard {
+  position: relative;
+  aspect-ratio: 1.6;
+  transform-style: preserve-3d;
+  rotate: -1.2deg;
+  transition:
+    transform 1.1s cubic-bezier(0.6, 0, 0.25, 1),
+    rotate 1.1s;
+}
+/* Front first (no note), or back → stamped → turned to the front. */
+.postcard[data-phase="back"],
+.postcard[data-phase="stamped"] {
+  transform: rotateY(180deg);
+}
+.postcard[data-phase="turned"] {
+  rotate: 1.2deg;
+}
+.postcard-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  box-shadow:
+    0 40px 60px -40px rgb(0 0 0 / 0.45),
+    0 0 0 1px rgb(0 0 0 / 0.07);
+}
+.postcard-front {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  background: var(--pn-bg);
+}
+.postcard-back {
+  transform: rotateY(180deg);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) 1px minmax(0, 1fr);
+  gap: 0 clamp(0.75rem, 2vw, 1.75rem);
+  padding: clamp(1rem, 2.2vw, 1.6rem);
+  background: #fbfaf7;
+}
+.postcard-rule {
+  background: #d9d6cf;
+}
+.postcard-hand {
+  font-family: var(--font-accent);
+  font-style: italic;
+}
+.postcard-addr {
+  display: grid;
+  gap: 0.1rem;
+  border-bottom: 1px solid #d9d6cf;
+  padding-bottom: 0.15rem;
+  font-size: 1.05rem;
+}
+.postcard-stamp {
+  justify-self: end;
+  width: 4.5rem;
+  height: 5.25rem;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.25rem;
+  background: #fff4ee;
+  border: 2px dashed #e9c7b8;
+  outline: 6px solid #fff;
+}
+.postcard-stamp small {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c4471e;
+}
+.postcard-mark {
+  position: absolute;
+  right: 3.25rem;
+  top: 1.25rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border: 2px solid rgb(30 30 30 / 0.55);
+  border-radius: 50%;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: rgb(30 30 30 / 0.6);
+  rotate: -12deg;
+  opacity: 0;
+  scale: 1.6;
+  pointer-events: none;
+}
+.postcard[data-phase="stamped"] .postcard-mark,
+.postcard[data-phase="turned"] .postcard-mark {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.2s,
+    scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.postcard-sun {
+  width: clamp(5rem, 11vw, 7.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pn-accent);
+  box-shadow:
+    0 0 0 clamp(1.75rem, 4vw, 3.25rem) rgb(255 217 198 / 0.55),
+    0 0 0 clamp(3.5rem, 8vw, 6.5rem) rgb(255 217 198 / 0.25);
+  position: relative;
+}
+.postcard-sun::before,
+.postcard-sun::after {
+  content: "";
+  position: absolute;
+  top: 42%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #000;
+}
+.postcard-sun::before {
+  left: 34%;
+}
+.postcard-sun::after {
+  right: 34%;
+}
+@media (max-width: 767px) {
+  .postcard {
+    aspect-ratio: 1.1;
+  }
+  .postcard-back {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+  }
+  .postcard-rule,
+  .postcard-stamp,
+  .postcard-mark {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .postcard,
+  .postcard-mark {
+    transition: none !important;
+  }
+}
+
+/* /services: the trailhead notice board — a framed board in the signpost's wood, with
+   two short legs, like the information board at the start of a trail. */
+.trailhead-board {
+  position: relative;
+  margin-bottom: 2.5rem;
+  border: 1.5px solid var(--pn-ink);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--pn-surface) 75%, transparent);
+}
+.trailhead-board::before,
+.trailhead-board::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 12px;
+  height: 2.5rem;
+  border: 1.5px solid var(--pn-ink);
+  border-top: 0;
+  background: var(--pn-wood, #e8dfcd);
+}
+.trailhead-board::before {
+  left: 12%;
+}
+.trailhead-board::after {
+  right: 12%;
+}
+.trailhead-head {
+  padding: 0.85rem clamp(1.5rem, 3vw, 2.5rem);
+  border-bottom: 1.5px solid var(--pn-ink);
+  border-radius: 10px 10px 0 0;
+  background: var(--pn-wood, #e8dfcd);
+  color: var(--pn-ink);
+}
+/* The board's two calls to action: ink, not orange (the orange stays the page's one
+   "Start a project"). Filled = the deck; outline = tell us your terrain. */
+.trailhead-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.1rem;
+  border: 1.5px solid var(--pn-ink);
+  border-radius: 8px;
+  background: var(--pn-ink);
+  color: var(--pn-bg);
+  font-weight: 600;
+  transition: translate 0.2s var(--pn-ease-out);
+}
+.trailhead-cta:hover {
+  translate: 0 -2px;
+}
+.trailhead-cta:hover .link-arrow {
+  transform: translateX(0.3em);
+}
+.trailhead-cta:active {
+  scale: 0.97;
 }

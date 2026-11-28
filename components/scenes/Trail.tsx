@@ -44,15 +44,17 @@ export function Trail({
             preserveAspectRatio="none"
             fill="none"
           >
+            {/* Dashed like a footpath on a map; path.ts redraws it in real pixels. */}
             <path
               data-path-trail=""
               d={TRAIL}
-              stroke="var(--pn-line)"
-              strokeWidth={1.25}
+              stroke="var(--pn-ink-soft)"
+              strokeWidth={1.5}
+              strokeDasharray="5 6"
               vectorEffect="non-scaling-stroke"
               strokeLinecap="round"
+              strokeLinejoin="round"
             />
-            <path data-path-measure="" d={TRAIL} visibility="hidden" />
           </svg>
         </div>
         <div

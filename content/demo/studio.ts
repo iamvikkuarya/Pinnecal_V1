@@ -101,6 +101,19 @@ export const demoStudio = {
     "Pinnacle started with two friends, one borrowed desk and a belief that websites should be remembered, not just visited. Six years on, we're a small team that still sweats every pixel and every millisecond.",
   mission: "Build digital products people remember — and that quietly work for years.",
   vision: "A studio where craft and speed stop being a trade-off.",
+  /** /about: the story told as captions while the team climbs (*word* = accent italic). */
+  storyBeats: [
+    { kicker: "How it started", text: "Two friends. One borrowed desk." },
+    { kicker: "And a belief", text: "Websites should be *remembered,* not just visited." },
+  ],
+  /** /about: near the top, just before sunrise. */
+  storyLater: { kicker: "Six years on", text: "Still sweating every pixel and every millisecond." },
+  /** /about: at the summit. */
+  summitLine: {
+    kicker: "Why we climb",
+    text: "To build products people *remember.*",
+    sub: "And that quietly work for years. A studio where craft and speed stop being a trade-off.",
+  },
   milestones: [
     { year: "2020", text: "Two founders, one borrowed desk, first client in Pune." },
     { year: "2022", text: "First international project; the team grows to six." },

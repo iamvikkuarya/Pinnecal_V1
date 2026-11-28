@@ -29,7 +29,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ name: s
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#f6f1e7",
+        background: "#ffffff",
       }}
     >
       <DotFace size={v.dot} />

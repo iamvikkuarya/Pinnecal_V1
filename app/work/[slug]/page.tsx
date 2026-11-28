@@ -6,7 +6,6 @@ import { MaybeTodo, RichText } from "@/components/cms/RichText";
 import { DotActorView } from "@/components/dot/DotActorView";
 import { TransitionLink } from "@/components/motion/PageTransition";
 import { Reveal } from "@/components/motion/Reveal";
-import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Todo } from "@/components/ui/Todo";
 import { getProject, getProjects, platformLabel } from "@/lib/cms";
@@ -261,14 +260,6 @@ function NextProject({ next, current }: { next: Project; current: Project }) {
               {next.placeholder ? next.title.replace(/^TODO:\s*/, "") : next.title} →
             </TransitionLink>
           </div>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Button href="/contact" ctaLocation="case-study">
-            Start a project
-          </Button>
-          <Button href="/contact/book" variant="outline" ctaLocation="case-study">
-            Book a 20-min call
-          </Button>
         </div>
       </div>
     </Container>

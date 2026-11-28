@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { DotFace } from "@/lib/og-art";
 
-/** Apple touch icon: the Dot on cream (brief §7: app icons with the Dot). */
+/** Apple touch icon: the Dot on white (brief §7: app icons with the Dot). */
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
@@ -14,7 +14,7 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#f6f1e7",
+        background: "#ffffff",
       }}
     >
       <DotFace size={124} />

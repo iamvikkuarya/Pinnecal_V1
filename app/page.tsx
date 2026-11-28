@@ -1,4 +1,3 @@
-import { AltitudeMeter } from "@/components/scenes/AltitudeMeter";
 import { BaseCamp } from "@/components/scenes/BaseCamp";
 import { BlueprintRoom } from "@/components/scenes/BlueprintRoom";
 import { PeaksConquered } from "@/components/scenes/PeaksConquered";
@@ -19,9 +18,9 @@ import { Voices } from "@/components/scenes/Voices";
  */
 export default function HomePage() {
   return (
-    <>
+    // The home's own, tighter rhythm between stages (other pages keep --pn-section).
+    <div className="home-ascent">
       <Preloader />
-      <AltitudeMeter />
       <BaseCamp />
       <ThePath />
       <TheClimb />
@@ -29,6 +28,6 @@ export default function HomePage() {
       <BlueprintRoom />
       <Voices />
       <Summit />
-    </>
+    </div>
   );
 }

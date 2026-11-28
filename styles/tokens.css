@@ -5,18 +5,22 @@
  * Every value marked "TODO: confirm" is a default taken from the brief's examples
  * or the logo files and must be signed off before launch.
  *
- * Contrast notes (WCAG 2.2 AA, checked by hand — re-verify in phase 7):
- *   ink #1E1E1E on cream #F6F1E7 ............ ~15:1  body text OK
- *   ink-soft #5E5E5C on cream ............... ~5.8:1 small text OK
- *   line #777775 on cream ................... ~4.0:1 graphics only (>= 3:1)
- *   orange #FF5B27 on cream ................. ~2.75:1 FAILS for text and focus rings
- *   ink #1E1E1E on orange ................... ~5.4:1 → primary button label is charcoal
- *   cream on night #181715 .................. ~17:1
+ * Contrast notes (WCAG 2.2 AA). The site is white with black text; the night (footer,
+ * /about's climb) is the only other world.
+ *   ink #000 on white ....................... 21:1   body text OK
+ *   ink-soft #5E5E5C on white ............... ~6.6:1 small text OK
+ *   line #777775 on white ................... ~4.5:1 graphics OK
+ *   orange #FF5B27 on white ................. ~3.0:1 FAILS for text and focus rings
+ *   ink #000 on orange ...................... ~7:1   → primary button label is black
+ *   cream #F2F0E9 on night #181715 .......... ~16:1
  */
 
 :root {
   /* ---------- Raw palette ---------- */
-  --pn-cream: #f6f1e7; /* background — TODO: confirm (brief example) */
+  --pn-white: #ffffff; /* background: the site is white (DECISIONS: white by default) */
+  --pn-paper: #f6f6f6; /* panels on white */
+  --pn-black: #000000; /* text */
+  --pn-cream: #f6f1e7; /* the earlier cream background (kept for reference / emails) */
   --pn-cream-light: #fbf8f2; /* surface — TODO: confirm (brief example) */
   --pn-cream-logo: #f2f0e9; /* cream nodes in the dark-bg logo */
   --pn-grey: #777775; /* line-work, from logo — TODO: confirm (brief example was #8A8A8A) */
@@ -30,22 +34,26 @@
   --pn-peach: #ffd9c6; /* glow behind the Dot only — TODO: confirm */
   --pn-tagline-grey: #999ba2; /* "STUDIOS" in the logo (logo use only, fails AA as text) */
 
-  /* ---------- Semantic tokens (light / default world) ---------- */
-  --pn-bg: var(--pn-cream);
-  --pn-surface: var(--pn-cream-light);
+  /* ---------- Semantic tokens (white: the default world) ----------
+     Pure white and black, with orange as the only colour. The night (footer, /about's
+     climb) is the only other world: .theme-night. Contrast on white (WCAG 2.2):
+       ink #000 21 · ink-soft #5E5E5C 6.6 · line #777775 4.5 (graphics ≥ 3) */
+  --pn-bg: var(--pn-white);
+  --pn-surface: var(--pn-paper);
   --pn-line: var(--pn-grey);
-  --pn-ink: var(--pn-charcoal);
+  --pn-ink: var(--pn-black);
   --pn-ink-soft: var(--pn-grey-text);
   --pn-accent: var(--pn-orange);
-  --pn-accent-ink: var(--pn-charcoal); /* text on orange */
+  --pn-accent-ink: var(--pn-black); /* text on orange */
   --pn-glow: var(--pn-peach);
-  --pn-node-fill: var(--pn-cream-light);
+  --pn-node-fill: var(--pn-white);
   --pn-node-stroke: var(--pn-grey);
-  --pn-focus: var(--pn-charcoal);
+  --pn-focus: var(--pn-black);
   --pn-logo-node: var(--pn-charcoal-node);
   --pn-logo-wordmark: #101216; /* exact logo values — the logo is never recoloured */
   --pn-logo-line: #777775;
   --pn-logo-tagline: var(--pn-tagline-grey);
+  color-scheme: light;
 
   /* ---------- Layout ---------- */
   --pn-max: 80rem; /* ~1280px content width */
@@ -94,7 +102,23 @@
   }
 }
 
-/* Night world — footer "night sky at the summit" and the future Lab page. */
+/* Day world — the default (white); kept as a class for places inside a night section
+   that turn to day (e.g. /about at sunrise). */
+.theme-day {
+  --pn-bg: var(--pn-white);
+  --pn-surface: var(--pn-paper);
+  --pn-line: var(--pn-grey);
+  --pn-ink: var(--pn-black);
+  --pn-ink-soft: var(--pn-grey-text);
+  --pn-node-fill: var(--pn-white);
+  --pn-node-stroke: var(--pn-grey);
+  --pn-focus: var(--pn-black);
+  --pn-logo-node: var(--pn-charcoal-node);
+  --pn-logo-wordmark: #101216;
+  color-scheme: light;
+}
+
+/* Night world — the footer ("night sky at the summit") and /about's climb. */
 .theme-night {
   --pn-bg: var(--pn-night);
   --pn-surface: var(--pn-night-surface);
@@ -106,6 +130,7 @@
   --pn-focus: var(--pn-cream-logo);
   --pn-logo-node: var(--pn-cream-logo);
   --pn-logo-wordmark: var(--pn-cream-logo);
+  color-scheme: dark;
   background-color: var(--pn-bg);
   color: var(--pn-ink);
 }

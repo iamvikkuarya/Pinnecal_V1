@@ -21,6 +21,8 @@ type Props = Omit<DotActorViewProps, "size" | "onActiveChange"> & {
    * should respond to the pointer.
    */
   tilt?: boolean;
+  /** "line": the pyramid as fine line-work scenery (the summits); "logo": the brand mark. */
+  variant?: "logo" | "line";
   className?: string;
 };
 
@@ -33,6 +35,7 @@ export function MarkWithDot({
   width,
   keepApexEmpty = false,
   tilt = false,
+  variant = "logo",
   className,
   ...dotProps
 }: Props) {
@@ -51,7 +54,11 @@ export function MarkWithDot({
         {...(tilt ? { "data-tilt": "", "data-tilt-max": "9" } : {})}
         style={tilt ? { transformOrigin: `${APEX_LEFT} ${APEX_TOP}` } : undefined}
       >
-        <Mark className="w-full" hideApex={dotActive || (keepApexEmpty && visited)} />
+        <Mark
+          className="w-full"
+          variant={variant}
+          hideApex={dotActive || (keepApexEmpty && visited)}
+        />
       </div>
       <div
         className="absolute -translate-x-1/2 -translate-y-1/2"

@@ -46,8 +46,9 @@ export function QuickEnquiry() {
   return <div ref={wrapRef}>{state.status === "success" ? <Success /> : renderForm()}</div>;
 
   function renderForm() {
+    // Written on a line, like the register above: an underline field, no box.
     const field =
-      "mt-2 h-12 w-full rounded-md border border-line bg-surface px-4 text-[0.9375rem] text-ink placeholder:text-ink-soft aria-[invalid=true]:border-ink";
+      "mt-1 h-11 w-full rounded-none border-0 border-b border-line bg-transparent px-0 text-base text-ink placeholder:text-ink-soft transition-[border-color] duration-200 hover:border-ink-soft focus:border-ink aria-[invalid=true]:border-ink";
     const msg = (name: string) =>
       errors[name] ? (
         <p id={`${id}-${name}-err`} className="mt-2 text-sm">

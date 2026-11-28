@@ -21,13 +21,14 @@ export function SummitCta() {
   // looking up at the night sky (brief §5 Footer).
   if (pathname === "/") {
     return (
-      <div className="flex justify-center pt-20 pb-16 lg:pt-28">
+      <div className="flex justify-center pt-8 pb-16 lg:pt-10">
         <MarkWithDot
           width="clamp(8rem, 14vw, 11rem)"
           priority={20}
           attach="visible"
           gaze={{ x: 2, y: -5 }}
           interactive
+          variant="line"
         />
       </div>
     );
@@ -62,6 +63,7 @@ export function SummitCta() {
           attach="visible"
           gaze={{ x: 2, y: -5 }}
           interactive
+          variant="line"
         />
       </div>
     </div>

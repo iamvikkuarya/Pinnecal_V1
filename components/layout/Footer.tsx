@@ -9,7 +9,7 @@ import { SummitCta } from "./SummitCta";
 
 /**
  * Footer — "Night sky at the summit" (brief §5 Footer, §4 Footer items).
- * On the home page the Summit stage fades from cream to night above it (Summit.tsx).
+ * On the home page the Summit stage fades from white to night above it (Summit.tsx).
  */
 export function Footer() {
   const year = new Date().getFullYear();

@@ -12,6 +12,8 @@ import { DotActorView } from "./DotActorView";
  * menu, the 404, the footer summit…) is on screen, so the visitor never loses the Dot.
  * - Desktop: in the left page gutter (the "Dot lane"), where it never covers text.
  * - Mobile/tablet: docked bottom-left, beside the sticky "Start a project" pill.
+ * - Short landscape screens (a phone on its side): in the header's empty middle, since
+ *   at that height a bottom-left dock sits on the content (globals.css, .dot-guide).
  *
  * Full-bleed elements (e.g. case-study hero images) reach into the gutter; mark them
  * with `data-dot-avoid` and the guide fades out while one passes behind it.
@@ -63,7 +65,7 @@ export function DotStage() {
       ref={wrap}
       aria-hidden
       className={
-        "pointer-events-none fixed z-[var(--pn-z-dot)] transition-opacity duration-300 [--guide:26px] " +
+        "dot-guide pointer-events-none fixed z-[var(--pn-z-dot)] transition-opacity duration-300 [--guide:26px] " +
         "bottom-[calc(1.15rem+env(safe-area-inset-bottom))] left-[var(--pn-gutter)] " +
         "lg:bottom-[14vh] lg:left-[calc(var(--pn-dot-lane)/2)] lg:[translate:-50%_0] lg:[--guide:var(--pn-dot-guide)]"
       }

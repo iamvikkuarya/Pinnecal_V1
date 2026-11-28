@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { onScroll, scrollY } from "@/lib/motion/scroll";
 import { ctaHref, primaryNav } from "@/lib/site";
+import { useOtherPrimaryCtaVisible } from "@/lib/use-other-primary-cta";
 import { MobileMenu } from "./MobileMenu";
 
 export function isActive(pathname: string, href: string) {
@@ -21,6 +22,24 @@ export function isActive(pathname: string, href: string) {
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  // Server render + no JS: the nav CTA is orange (the default) — except on the home,
+  // whose hero opens with its own "Start a project", so the nav one starts hidden.
+  const home = pathname === "/";
+  const quiet = useOtherPrimaryCtaVisible("nav", pathname, { initial: home });
+  // Home: no second "Start a project" at the top — the nav CTA stays away while the
+  // page's own orange CTA is on screen and slides in once it scrolls past.
+  // Contact is where "Start a project" leads: no nav button pointing at the page you're on.
+  const away = (home && quiet) || pathname.startsWith("/contact");
+  // /about opens at night (its climb scene): the header goes dark over it until sunrise.
+  // The scene tells us when (motion/about.ts, "pn:header-night"); before that, assume
+  // night on /about so the first paint matches.
+  const [said, setSaid] = useState<{ path: string; on: boolean } | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => setSaid({ path: pathname, on: !!(e as CustomEvent<boolean>).detail });
+    window.addEventListener("pn:header-night", on);
+    return () => window.removeEventListener("pn:header-night", on);
+  }, [pathname]);
+  const night = pathname === "/about" && (said?.path === pathname ? said.on : true);
 
   // The shared scroll signal hands over the position (no DOM read); React skips the
   // re-render when the boolean doesn't change.
@@ -34,7 +53,10 @@ export function Header() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-[var(--pn-z-header)] h-[var(--pn-header-h)] bg-bg">
+    <header
+      data-night={night ? "" : undefined}
+      className="site-header fixed inset-x-0 top-0 z-[var(--pn-z-header)] h-[var(--pn-header-h)] bg-bg"
+    >
       {/* Hairline appears once the page scrolls (opacity only). */}
       <span
         aria-hidden
@@ -85,8 +107,21 @@ export function Header() {
           </ul>
         </nav>
 
-        <div className="hidden lg:block">
-          <Button href={ctaHref} size="sm" ctaLocation="nav">
+        <div
+          inert={away}
+          data-away={away ? "" : undefined}
+          className="hidden transition-[opacity,translate] duration-300 ease-out data-away:pointer-events-none data-away:-translate-y-2 data-away:opacity-0 motion-reduce:transition-none lg:block"
+        >
+          {/* Elsewhere it goes quiet (ink outline) while the page's own orange CTA is on screen, so a
+              screen never shows two orange buttons (brief §2). A cover fades in over the
+              orange: opacity only, the label stays put. */}
+          <Button
+            href={ctaHref}
+            size="sm"
+            ctaLocation="nav"
+            data-quiet={quiet ? "" : undefined}
+            className="after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:rounded-[inherit] after:border after:border-ink after:bg-surface after:opacity-0 after:transition-opacity after:duration-300 data-quiet:before:hidden data-quiet:after:opacity-100 motion-reduce:after:transition-none"
+          >
             Start a project
           </Button>
         </div>

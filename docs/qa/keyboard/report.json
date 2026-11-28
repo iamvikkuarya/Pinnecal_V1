@@ -15,7 +15,7 @@
     "run": "tab /",
     "name": "focus moves through the page without a trap",
     "pass": true,
-    "detail": "4 stops"
+    "detail": "5 stops"
   },
   {
     "run": "tab /",
@@ -51,7 +51,7 @@
     "run": "tab /work",
     "name": "focus moves through the page without a trap",
     "pass": true,
-    "detail": "46 stops"
+    "detail": "45 stops"
   },
   {
     "run": "tab /work",
@@ -85,119 +85,119 @@
   },
   {
     "run": "tab /work/kestrel-analytics",
-    "name": "focus moves through the page without a trap",
-    "pass": true,
-    "detail": "30 stops"
-  },
-  {
-    "run": "tab /work/kestrel-analytics",
-    "name": "every stop shows a focus ring",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /work/kestrel-analytics",
-    "name": "focused elements scroll into view",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /work/kestrel-analytics",
-    "name": "focus is never hidden under the sticky header",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /services",
-    "name": "first Tab lands on the skip link",
-    "pass": true,
-    "detail": "Skip to content"
-  },
-  {
-    "run": "tab /services",
-    "name": "skip link moves focus to the main content",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /services",
-    "name": "focus moves through the page without a trap",
-    "pass": true,
-    "detail": "37 stops"
-  },
-  {
-    "run": "tab /services",
-    "name": "every stop shows a focus ring",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /services",
-    "name": "focused elements scroll into view",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /services",
-    "name": "focus is never hidden under the sticky header",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /services/web-development",
-    "name": "first Tab lands on the skip link",
-    "pass": true,
-    "detail": "Skip to content"
-  },
-  {
-    "run": "tab /services/web-development",
-    "name": "skip link moves focus to the main content",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /services/web-development",
-    "name": "focus moves through the page without a trap",
-    "pass": true,
-    "detail": "31 stops"
-  },
-  {
-    "run": "tab /services/web-development",
-    "name": "every stop shows a focus ring",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /services/web-development",
-    "name": "focused elements scroll into view",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /services/web-development",
-    "name": "focus is never hidden under the sticky header",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /process",
-    "name": "first Tab lands on the skip link",
-    "pass": true,
-    "detail": "Skip to content"
-  },
-  {
-    "run": "tab /process",
-    "name": "skip link moves focus to the main content",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /process",
     "name": "focus moves through the page without a trap",
     "pass": true,
     "detail": "27 stops"
   },
   {
+    "run": "tab /work/kestrel-analytics",
+    "name": "every stop shows a focus ring",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /work/kestrel-analytics",
+    "name": "focused elements scroll into view",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /work/kestrel-analytics",
+    "name": "focus is never hidden under the sticky header",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /services",
+    "name": "first Tab lands on the skip link",
+    "pass": true,
+    "detail": "Skip to content"
+  },
+  {
+    "run": "tab /services",
+    "name": "skip link moves focus to the main content",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /services",
+    "name": "focus moves through the page without a trap",
+    "pass": true,
+    "detail": "34 stops"
+  },
+  {
+    "run": "tab /services",
+    "name": "every stop shows a focus ring",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /services",
+    "name": "focused elements scroll into view",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /services",
+    "name": "focus is never hidden under the sticky header",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /services/web-development",
+    "name": "first Tab lands on the skip link",
+    "pass": true,
+    "detail": "Skip to content"
+  },
+  {
+    "run": "tab /services/web-development",
+    "name": "skip link moves focus to the main content",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /services/web-development",
+    "name": "focus moves through the page without a trap",
+    "pass": true,
+    "detail": "30 stops"
+  },
+  {
+    "run": "tab /services/web-development",
+    "name": "every stop shows a focus ring",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /services/web-development",
+    "name": "focused elements scroll into view",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /services/web-development",
+    "name": "focus is never hidden under the sticky header",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /process",
+    "name": "first Tab lands on the skip link",
+    "pass": true,
+    "detail": "Skip to content"
+  },
+  {
+    "run": "tab /process",
+    "name": "skip link moves focus to the main content",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /process",
+    "name": "focus moves through the page without a trap",
+    "pass": true,
+    "detail": "43 stops"
+  },
+  {
     "run": "tab /process",
     "name": "every stop shows a focus ring",
     "pass": true,
@@ -229,119 +229,119 @@
   },
   {
     "run": "tab /about",
+    "name": "focus moves through the page without a trap",
+    "pass": true,
+    "detail": "25 stops"
+  },
+  {
+    "run": "tab /about",
+    "name": "every stop shows a focus ring",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /about",
+    "name": "focused elements scroll into view",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /about",
+    "name": "focus is never hidden under the sticky header",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /careers/senior-product-designer",
+    "name": "first Tab lands on the skip link",
+    "pass": true,
+    "detail": "Skip to content"
+  },
+  {
+    "run": "tab /careers/senior-product-designer",
+    "name": "skip link moves focus to the main content",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /careers/senior-product-designer",
+    "name": "focus moves through the page without a trap",
+    "pass": true,
+    "detail": "32 stops"
+  },
+  {
+    "run": "tab /careers/senior-product-designer",
+    "name": "every stop shows a focus ring",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /careers/senior-product-designer",
+    "name": "focused elements scroll into view",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /careers/senior-product-designer",
+    "name": "focus is never hidden under the sticky header",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /faq",
+    "name": "first Tab lands on the skip link",
+    "pass": true,
+    "detail": "Skip to content"
+  },
+  {
+    "run": "tab /faq",
+    "name": "skip link moves focus to the main content",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /faq",
+    "name": "focus moves through the page without a trap",
+    "pass": true,
+    "detail": "45 stops"
+  },
+  {
+    "run": "tab /faq",
+    "name": "every stop shows a focus ring",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /faq",
+    "name": "focused elements scroll into view",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /faq",
+    "name": "focus is never hidden under the sticky header",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /contact",
+    "name": "first Tab lands on the skip link",
+    "pass": true,
+    "detail": "Skip to content"
+  },
+  {
+    "run": "tab /contact",
+    "name": "skip link moves focus to the main content",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "run": "tab /contact",
     "name": "focus moves through the page without a trap",
     "pass": true,
     "detail": "33 stops"
   },
   {
-    "run": "tab /about",
-    "name": "every stop shows a focus ring",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /about",
-    "name": "focused elements scroll into view",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /about",
-    "name": "focus is never hidden under the sticky header",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /careers/senior-product-designer",
-    "name": "first Tab lands on the skip link",
-    "pass": true,
-    "detail": "Skip to content"
-  },
-  {
-    "run": "tab /careers/senior-product-designer",
-    "name": "skip link moves focus to the main content",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /careers/senior-product-designer",
-    "name": "focus moves through the page without a trap",
-    "pass": true,
-    "detail": "33 stops"
-  },
-  {
-    "run": "tab /careers/senior-product-designer",
-    "name": "every stop shows a focus ring",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /careers/senior-product-designer",
-    "name": "focused elements scroll into view",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /careers/senior-product-designer",
-    "name": "focus is never hidden under the sticky header",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /faq",
-    "name": "first Tab lands on the skip link",
-    "pass": true,
-    "detail": "Skip to content"
-  },
-  {
-    "run": "tab /faq",
-    "name": "skip link moves focus to the main content",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /faq",
-    "name": "focus moves through the page without a trap",
-    "pass": true,
-    "detail": "47 stops"
-  },
-  {
-    "run": "tab /faq",
-    "name": "every stop shows a focus ring",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /faq",
-    "name": "focused elements scroll into view",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /faq",
-    "name": "focus is never hidden under the sticky header",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /contact",
-    "name": "first Tab lands on the skip link",
-    "pass": true,
-    "detail": "Skip to content"
-  },
-  {
-    "run": "tab /contact",
-    "name": "skip link moves focus to the main content",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "tab /contact",
-    "name": "focus moves through the page without a trap",
-    "pass": true,
-    "detail": "31 stops"
-  },
-  {
     "run": "tab /contact",
     "name": "every stop shows a focus ring",
     "pass": true,
@@ -375,7 +375,7 @@
     "run": "tab /cookies",
     "name": "focus moves through the page without a trap",
     "pass": true,
-    "detail": "31 stops"
+    "detail": "30 stops"
   },
   {
     "run": "tab /cookies",

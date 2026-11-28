@@ -1,27 +1,15 @@
 [
   {
     "run": "brief",
-    "name": "starts on step 1 (one question at a time)",
+    "name": "the brief is one sentence with blanks",
     "pass": true,
     "detail": ""
   },
   {
     "run": "brief",
-    "name": "Next without an answer shows an error and stays",
+    "name": "empty note shows an error and focuses the first blank",
     "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "brief",
-    "name": "reaches the review step",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "brief",
-    "name": "focus moves to the current question",
-    "pass": true,
-    "detail": "brief-step-5"
+    "detail": "{\"msg\":true,\"focus\":\"name\"}"
   },
   {
     "run": "brief",
@@ -63,13 +51,19 @@
     "run": "brief",
     "name": "high-value lead flagged in Slack (call within 2 hours)",
     "pass": true,
-    "detail": "🔥 High-value lead — call within 2 hours: Test Climber (PB-261121-9PU3)"
+    "detail": "🔥 High-value lead — call within 2 hours: Test Climber (PB-261128-QNKP)"
   },
   {
     "run": "brief",
     "name": "lands on the thank-you page with a reference",
     "pass": true,
-    "detail": "http://localhost:3100/contact/thank-you?ref=PB-261121-9PU3"
+    "detail": "http://localhost:3300/contact/thank-you?ref=PB-261128-QNKP"
+  },
+  {
+    "run": "brief",
+    "name": "thank-you shows the note as a postcard",
+    "pass": true,
+    "detail": ""
   },
   {
     "run": "brief",
@@ -87,13 +81,13 @@
     "run": "brief-scoring",
     "name": "small-budget lead is not flagged high-value",
     "pass": true,
-    "detail": "New lead: Test Climber (PB-261121-CRI3)"
+    "detail": "New lead: Test Climber (PB-261128-Y4UN)"
   },
   {
     "run": "draft",
     "name": "progress is saved and restored after leaving",
     "pass": true,
-    "detail": ""
+    "detail": "{\"name\":\"Draft Person\",\"about\":\"An app for climbers to log their routes and share them.\"}"
   },
   {
     "run": "spam",
@@ -150,24 +144,6 @@
     "detail": ""
   },
   {
-    "run": "deck",
-    "name": "deck link emailed to the requester",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "deck",
-    "name": "team is told about the request (CRM/Slack)",
-    "pass": true,
-    "detail": ""
-  },
-  {
-    "run": "deck",
-    "name": "confirmation shown",
-    "pass": true,
-    "detail": ""
-  },
-  {
     "run": "careers",
     "name": "invalid portfolio link is rejected with a clear message",
     "pass": true,
@@ -205,7 +181,7 @@
   },
   {
     "run": "no-js",
-    "name": "all questions shown as one form",
+    "name": "choices are plain selects in the sentence",
     "pass": true,
     "detail": ""
   },
@@ -217,7 +193,7 @@
   },
   {
     "run": "mobile",
-    "name": "mobile flow + inline errors work",
+    "name": "mobile: the note shows inline errors",
     "pass": true,
     "detail": ""
   },

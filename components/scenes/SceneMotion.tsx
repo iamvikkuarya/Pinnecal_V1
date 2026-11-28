@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "@/lib/motion/reduced-motion";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 /**
- * Lazy scene choreography (brief §11: heavy scenes load only when the visitor nears them).
+ * Lazy scene choreography (brief Â§11: heavy scenes load only when the visitor nears them).
  * Drop <SceneMotion scene="climb" /> inside a [data-scene] section; its motion module
  * is fetched when the section comes within one screen, and torn down on unmount or when
  * reduced-motion / desktop changes.
@@ -17,8 +17,13 @@ const loaders = {
   hero: () => import("./motion/hero"),
   path: () => import("./motion/path"),
   climb: () => import("./motion/climb"),
-  peaks: () => import("./motion/peaks"),
   blueprint: () => import("./motion/blueprint"),
+  summit: () => import("./motion/summit"),
+  voices: () => import("./motion/voices"),
+  work: () => import("./motion/work"),
+  signpost: () => import("./motion/signpost"),
+  process: () => import("./motion/process"),
+  about: () => import("./motion/about"),
 } satisfies Record<string, () => Promise<{ init: SceneInit }>>;
 
 export type SceneName = keyof typeof loaders;

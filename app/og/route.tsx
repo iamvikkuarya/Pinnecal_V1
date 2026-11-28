@@ -19,7 +19,7 @@ export function GET(req: NextRequest) {
         width: "100%",
         height: "100%",
         display: "flex",
-        background: "#f6f1e7",
+        background: "#ffffff",
         padding: "72px 80px",
         fontFamily: "Georgia, serif",
         color: "#1e1e1e",

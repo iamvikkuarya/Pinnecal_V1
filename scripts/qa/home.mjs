@@ -127,7 +127,7 @@ async function desktop(browser) {
     (await page.$eval("#the-path", (s) => s.dataset.motion)) === "desktop",
   );
 
-  // Stage 3 — pinned horizontal climb
+  // Stage 3 — pinned: the mountain turns to each route; the route card follows
   await scrollTo(page, (await topOf(page, "#the-climb")) + 5);
   await sleep(1500);
   const climb = await pinInfo(page, "[data-climb-pin]");
@@ -135,7 +135,7 @@ async function desktop(browser) {
     run,
     "The Climb pins",
     !!climb,
-    climb ? `scrolls ${Math.round(climb.distance)}px sideways` : "no pin-spacer",
+    climb ? `pinned for ${Math.round(climb.distance)}px of scroll` : "no pin-spacer",
   );
   const actives = [];
   if (climb) {
@@ -143,7 +143,7 @@ async function desktop(browser) {
       await scrollTo(page, climb.top + (climb.distance * i) / 6);
       await sleep(900);
       actives.push(
-        await page.$$eval("[data-node]", (ns) =>
+        await page.$$eval("#the-climb [data-node]", (ns) =>
           ns.findIndex((n) => n.hasAttribute("data-active")),
         ),
       );
@@ -152,31 +152,30 @@ async function desktop(browser) {
   }
   check(
     run,
-    "nodes bloom in order as the Dot lands",
+    "routes come up in order (route card follows the mountain)",
     actives.join() === "0,1,2,3,4,5,6",
     `active: ${actives.join(",")}`,
   );
 
-  // Stage 4 — elevator
+  // Stage 4 — the ridgeline range: a peak and a label per project, the Dot (sun) over it
   const peaksTop = await topOf(page, "#peaks");
-  await scrollTo(page, peaksTop + 900);
+  await scrollTo(page, peaksTop + 200);
   await sleep(1400);
-  const car = await page.$eval("[data-peaks-car]", (c) => {
-    const r = c.getBoundingClientRect();
-    const actor = c.querySelector("[data-dot-actor]");
-    return {
-      y: r.top + r.height / 2,
-      vh: window.innerHeight,
-      visible: actor ? getComputedStyle(actor).visibility === "visible" : false,
-    };
-  });
+  const range = await page.evaluate(() => ({
+    peaks: document.querySelectorAll("#peaks [data-ridge-summit]").length,
+    labels: document.querySelectorAll('#peaks ol[aria-label="Featured projects"] [data-peak-label]')
+      .length,
+    sun: [...document.querySelectorAll("#peaks [data-dot-actor]")].some(
+      (a) => getComputedStyle(a).visibility === "visible",
+    ),
+  }));
   check(
     run,
-    "Peaks elevator keeps pace with the reader",
-    Math.abs(car.y - car.vh * 0.55) < car.vh * 0.25,
-    `car at ${Math.round(car.y)}px of ${car.vh}`,
+    "Peaks: every featured project has a peak and a label",
+    range.peaks > 0 && range.peaks === range.labels,
+    `${range.peaks} peaks, ${range.labels} labels`,
   );
-  check(run, "the Dot rides the elevator (peaks actor on screen)", car.visible);
+  check(run, "the Dot is the sun over the range", range.sun);
   await shot(page, "desktop-4-peaks");
 
   // Stage 5 — Blueprint Room
@@ -217,8 +216,6 @@ async function desktop(browser) {
   const summitH = await page.$eval("#summit", (s) => s.offsetHeight);
   await scrollTo(page, summitTop + summitH / 2 - 450);
   await sleep(1500);
-  const alt = await page.evaluate(() => document.querySelector(".tabular-nums span")?.textContent);
-  check(run, "altitude meter reads 8,848m at the summit", alt === "8,848", `reads ${alt}`);
   const flag = await page.evaluate(() => {
     const actor = document.querySelector("#summit [data-dot-actor]");
     const f = actor?.querySelector('[data-part="acc-flag"]');
@@ -383,7 +380,9 @@ async function mobileMotion(browser) {
     await scrollTo(page, climbTop + 200 + k * 330);
     await sleep(800);
     visited.add(
-      await page.$$eval("[data-node]", (ns) => ns.findIndex((n) => n.hasAttribute("data-active"))),
+      await page.$$eval("#the-climb [data-node]", (ns) =>
+        ns.findIndex((n) => n.hasAttribute("data-active")),
+      ),
     );
   }
   check(
@@ -394,16 +393,13 @@ async function mobileMotion(browser) {
   );
   await shot(page, "mobile-3-climb-dot");
 
-  // Peaks: the elevator works on mobile too.
-  await scrollTo(page, (await topOf(page, "#peaks")) + 900);
+  // Peaks: the range and its project labels show on mobile too.
+  await scrollTo(page, (await topOf(page, "#peaks")) + 200);
   await sleep(1200);
-  const car = await page.$eval("[data-peaks-car]", (c) => c.getBoundingClientRect().top);
-  check(
-    run,
-    "Peaks elevator keeps pace on mobile",
-    car > 100 && car < 844 - 50,
-    `car at ${Math.round(car)}px`,
+  const mPeaks = await page.evaluate(
+    () => document.querySelectorAll("#peaks [data-ridge-summit]").length,
   );
+  check(run, "Peaks range shows on mobile", mPeaks > 0, `${mPeaks} peaks`);
   await shot(page, "mobile-4-peaks");
 
   // Blueprint: the site builds itself without pinning.
@@ -461,8 +457,9 @@ async function layout(browser) {
     const hits = await page.evaluate(() => {
       const trail = document.querySelector("[data-path-trail]").getBoundingClientRect();
       const texts = [
+        // The "First peak" label sits at the trail's end by design (the trail leads to it).
         ...document.querySelectorAll("#the-path h2, #the-path .label, #the-path li p"),
-      ];
+      ].filter((t) => !t.closest("[data-path-peak]"));
       return texts
         .filter((t) => {
           const r = t.getBoundingClientRect();

@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { PageIntro } from "@/components/layout/PageIntro";
-import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { WorkGrid, WorkIndex, type FilterGroup } from "@/components/work/WorkIndex";
 import { getProjects, platformLabel } from "@/lib/cms";
@@ -46,25 +45,19 @@ export default async function WorkPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Work — Peaks Conquered"
-        title="Peaks conquered."
-        intro="Websites, apps and brands we’ve taken to the top. Filter by what you need."
+        eyebrow="Work · the route so far"
+        title={
+          <>
+            Peaks <em className="font-accent font-normal">conquered.</em>
+          </>
+        }
+        intro="Every project is a camp we reached with a client. One route, and the trail keeps going."
       />
-      <Container as="section" aria-label="Projects" className="pb-24">
+      <Container as="section" aria-label="Projects" className="pb-[var(--pn-section)]">
         {/* Filters read the URL; the server render shows everything (and works without JS). */}
         <Suspense fallback={<WorkGrid projects={projects} />}>
           <WorkIndex projects={projects} groups={groups} />
         </Suspense>
-      </Container>
-      <Container as="section" aria-labelledby="next-peak" className="pb-28">
-        <div className="flex flex-col items-start gap-6 border-t border-line/40 pt-14 sm:flex-row sm:items-end sm:justify-between">
-          <h2 id="next-peak" className="text-h2">
-            Your peak is next.
-          </h2>
-          <Button href="/contact" ctaLocation="work">
-            Start a project
-          </Button>
-        </div>
       </Container>
     </>
   );

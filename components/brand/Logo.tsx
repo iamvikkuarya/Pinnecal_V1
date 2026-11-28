@@ -48,6 +48,64 @@ function Pyramid({ hideApex }: { hideApex?: boolean }) {
   );
 }
 
+/**
+ * The pyramid as scenery rather than logo: the same geometry drawn in the site's fine
+ * line-work (1.25px at any size, like the Climb's trail and nodes), with small cream
+ * nodes and the inner route dashed. Used where the mark is drawn large (the summits),
+ * where the logo's heavy strokes and nodes outweighed everything around them.
+ * The apex stays the logo's orange circle until the live Dot takes its place.
+ */
+const BASE_CORNERS = [
+  [25.5742, 226.523],
+  [295.94, 226.523],
+] as const; // from PYRAMID_OUTLINE
+
+function LinePyramid({ hideApex }: { hideApex?: boolean }) {
+  // CSS variables only resolve in `style`, not in SVG presentation attributes.
+  const line = { stroke: "var(--pn-line)", strokeWidth: "var(--pn-stroke)", fill: "none" };
+  const node = {
+    fill: "var(--pn-node-fill)",
+    stroke: "var(--pn-node-stroke)",
+    strokeWidth: "var(--pn-stroke)",
+  };
+  return (
+    <g>
+      <path
+        d={PYRAMID_OUTLINE}
+        style={line}
+        vectorEffect="non-scaling-stroke"
+        strokeLinejoin="round"
+      />
+      <path
+        d={PYRAMID_INNER}
+        style={line}
+        vectorEffect="non-scaling-stroke"
+        strokeDasharray="3 5"
+        strokeLinecap="round"
+      />
+      {/* Nodes sit on the outline's corners (the logo's own nodes are offset for its heavy strokes). */}
+      {BASE_CORNERS.map(([cx, cy]) => (
+        <circle key={cx} cx={cx} cy={cy} r={8} style={node} vectorEffect="non-scaling-stroke" />
+      ))}
+      <circle
+        cx={NODE_CENTRE.cx}
+        cy={NODE_CENTRE.cy}
+        r={6}
+        style={node}
+        vectorEffect="non-scaling-stroke"
+      />
+      <circle
+        cx={APEX.cx}
+        cy={APEX.cy}
+        r={APEX.r}
+        fill="var(--pn-orange)"
+        data-dot-anchor="logo-apex"
+        opacity={hideApex ? 0 : 1}
+      />
+    </g>
+  );
+}
+
 /** Full horizontal logo: pyramid mark + PINNACLE wordmark + STUDIOS. Colours follow the theme scope. */
 export function Logo({ className, decorative, hideApex }: LogoProps) {
   return (
@@ -67,8 +125,16 @@ export function Logo({ className, decorative, hideApex }: LogoProps) {
   );
 }
 
-/** The pyramid mark on its own (no wordmark). */
-export function Mark({ className, decorative = true, hideApex }: LogoProps) {
+/**
+ * The pyramid mark on its own (no wordmark).
+ * `variant="line"` draws it as fine line-work scenery (see LinePyramid); the default is the logo.
+ */
+export function Mark({
+  className,
+  decorative = true,
+  hideApex,
+  variant = "logo",
+}: LogoProps & { variant?: "logo" | "line" }) {
   return (
     <svg
       viewBox={`0 0 ${MARK_VIEWBOX.width} ${MARK_VIEWBOX.height}`}
@@ -79,7 +145,7 @@ export function Mark({ className, decorative = true, hideApex }: LogoProps) {
         ? { "aria-hidden": true, focusable: false }
         : { role: "img", "aria-label": "Pinnacle Studios" })}
     >
-      <Pyramid hideApex={hideApex} />
+      {variant === "line" ? <LinePyramid hideApex={hideApex} /> : <Pyramid hideApex={hideApex} />}
     </svg>
   );
 }

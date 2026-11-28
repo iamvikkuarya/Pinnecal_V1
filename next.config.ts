@@ -117,6 +117,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // `next dev` only: let a phone on the same Wi-Fi load dev assets and live reload.
+  // Set DEV_ORIGINS in .env.local (comma-separated LAN addresses). No effect on builds.
+  allowedDevOrigins: (process.env.DEV_ORIGINS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean),
   images: {
     formats: ["image/avif", "image/webp"],
     // Sanity's image CDN (case studies, team photos). Cloudinary/Mux: add when chosen.
