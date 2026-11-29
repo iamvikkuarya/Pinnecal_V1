@@ -1,8 +1,8 @@
 import { Img } from "@/components/cms/Img";
 import { DotActorView } from "@/components/dot/DotActorView";
 import { RiseHeading } from "@/components/motion/RiseHeading";
+import { TransitionLink } from "@/components/motion/PageTransition";
 import { Container } from "@/components/ui/Container";
-import { Todo } from "@/components/ui/Todo";
 import { getProjects, getTestimonials } from "@/lib/cms";
 import { SceneMotion } from "./SceneMotion";
 
@@ -27,17 +27,17 @@ import { SceneMotion } from "./SceneMotion";
  * altitudes are the page's climbing device, not client facts.
  */
 // TODO: real ratings + profile links
-const RATINGS = ["Clutch", "Google", "GoodFirms"];
 
 const CAMPS = [
-  { camp: "Camp I", alt: "5,900 m" },
-  { camp: "Camp II", alt: "6,800 m" },
-  { camp: "Camp III", alt: "7,600 m" },
+  { camp: "Camp I", alt: "5,600 m" },
+  { camp: "Camp II", alt: "6,400 m" },
+  { camp: "Camp III", alt: "7,100 m" },
+  { camp: "Camp IV", alt: "7,900 m" },
 ];
 
 /** "−38% time to insight" → value "−38%", label "time to insight". */
 function splitResult(r: string | null) {
-  if (!r) return null;
+  if (!r || !/^[+\-−~]?[\d₹$]/.test(r)) return null;
   const m = r.match(/^(\S+)\s+(.+)$/);
   return m ? { value: m[1]!, label: m[2]! } : { value: r, label: "" };
 }
@@ -49,6 +49,7 @@ export async function Voices() {
   const testimonials = all.slice(0, CAMPS.length);
   const bySlug = new Map(projects.map((p) => [p.slug, p]));
   const n = testimonials.length;
+  if (!n) return null;
 
   return (
     <section
@@ -149,36 +150,56 @@ export async function Voices() {
                     aria-label={`Transmission ${pad(i + 1)}, ${c.camp}`}
                     className="voices-entry"
                   >
-                    <blockquote className="voices-quote">
-                      &ldquo;{t.quote ?? <Todo>client quote (with permission)</Todo>}&rdquo;
-                    </blockquote>
+                    {t.quote ? (
+                      <blockquote className="voices-quote">&ldquo;{t.quote}&rdquo;</blockquote>
+                    ) : (
+                      // No review recorded yet: show what we did for this client instead.
+                      <p className="voices-quote">{project?.title ?? t.company}</p>
+                    )}
                     <figcaption className="voices-who">
                       <span className="flex items-center gap-3.5">
-                        <span className="relative size-13 shrink-0 overflow-hidden rounded-full border border-line/60 bg-node">
-                          {t.photo?.kind === "image" && (
+                        <span className="relative grid size-13 shrink-0 place-items-center overflow-hidden rounded-full border border-line/60 bg-node">
+                          {t.photo?.kind === "image" ? (
                             <Img src={t.photo.url} alt="" fill sizes="52px" />
-                          )}
+                          ) : t.projectSlug ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- tiny static mark
+                            <img
+                              src={`/logos/${t.projectSlug}.png`}
+                              alt=""
+                              className="max-h-[42%] max-w-[72%] object-contain"
+                            />
+                          ) : null}
                         </span>
                         <span>
                           <span className="block text-[1.0625rem] leading-snug font-semibold text-ink">
-                            {t.name ?? <Todo>name</Todo>}
+                            {t.name ?? t.company}
                           </span>
                           <span className="block text-sm text-ink-soft">
-                            {t.role || t.company ? (
-                              [t.role, t.company].filter(Boolean).join(", ")
-                            ) : (
-                              <Todo>role, company</Todo>
-                            )}
+                            {t.name
+                              ? [t.role, t.company].filter(Boolean).join(", ")
+                              : [project?.industry, project?.year].filter(Boolean).join(" · ")}
                           </span>
                         </span>
                       </span>
-                      {result && (
-                        <span className="text-right">
-                          <span className="block text-[2rem] leading-none font-semibold tracking-[-0.03em] text-ink tabular-nums">
-                            {result.value}
+                      {!t.quote && project ? (
+                        <TransitionLink
+                          href={`/work/${project.slug}`}
+                          className="link-trail label shrink-0 rounded-sm text-ink"
+                        >
+                          Read the expedition{" "}
+                          <span aria-hidden className="link-arrow">
+                            →
                           </span>
-                          <span className="text-[0.8125rem] text-ink-soft">{result.label}</span>
-                        </span>
+                        </TransitionLink>
+                      ) : (
+                        result && (
+                          <span className="text-right">
+                            <span className="block text-[2rem] leading-none font-semibold tracking-[-0.03em] text-ink tabular-nums">
+                              {result.value}
+                            </span>
+                            <span className="text-[0.8125rem] text-ink-soft">{result.label}</span>
+                          </span>
+                        )
                       )}
                     </figcaption>
                   </figure>
@@ -189,15 +210,6 @@ export async function Voices() {
               <i data-voices-bar="" />
             </span>
           </div>
-        </div>
-
-        <div className="label mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-ink-soft">
-          <span className="text-ink">Also on record</span>
-          {RATINGS.map((r) => (
-            <span key={r} className="normal-case">
-              {r} <Todo>rating + profile link</Todo>
-            </span>
-          ))}
         </div>
       </Container>
     </section>

@@ -74,15 +74,13 @@ export function Footer() {
                     <Todo>email</Todo>
                   )}
                 </li>
-                <li>
-                  {site.contact.phone ? (
+                {site.contact.phone && (
+                  <li>
                     <a href={`tel:${site.contact.phone}`} className="hover:underline">
                       {site.contact.phone}
                     </a>
-                  ) : (
-                    <Todo>phone</Todo>
-                  )}
-                </li>
+                  </li>
+                )}
                 <li>
                   {wa ? (
                     <a
@@ -99,7 +97,7 @@ export function Footer() {
                     <Todo>WhatsApp number</Todo>
                   )}
                 </li>
-                <li>{site.contact.address ?? <Todo>office address</Todo>}</li>
+                {site.contact.address && <li>{site.contact.address}</li>}
                 <li className="text-ink-soft">{site.contact.responsePromise}.</li>
               </ul>
             </section>
@@ -134,9 +132,9 @@ export function Footer() {
         <div className="flex flex-col gap-6 border-t border-line/50 py-8 text-xs text-ink-soft lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1">
             <p>
-              © {year} {site.legalName ?? <Todo>registered company name</Todo>}
+              © {year} {site.legalName ?? site.name}
             </p>
-            <p>GST / Reg. no. {site.registrationNumber ?? <Todo>registration number</Todo>}</p>
+            {site.registrationNumber && <p>GSTIN {site.registrationNumber}</p>}
           </div>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {legalNav.map((item) => (

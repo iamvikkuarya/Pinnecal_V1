@@ -209,9 +209,12 @@ async function desktop(browser) {
   check(run, "the Dot works inside the Blueprint Room", bpDot);
 
   // Stage 6, 7
-  await scrollTo(page, await topOf(page, "#voices"));
-  await sleep(1000);
-  await shot(page, "desktop-6-voices");
+  // Voices shows only once a client quote is approved (content/testimonials.ts).
+  if (await page.$("#voices")) {
+    await scrollTo(page, await topOf(page, "#voices"));
+    await sleep(1000);
+    await shot(page, "desktop-6-voices");
+  }
   const summitTop = await topOf(page, "#summit");
   const summitH = await page.$eval("#summit", (s) => s.offsetHeight);
   await scrollTo(page, summitTop + summitH / 2 - 450);

@@ -25,10 +25,10 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   locale: "en_IN",
   contact: {
-    email: null as string | null, // TODO: provide
+    email: "team@pinnaclestudios.in" as string | null,
     phone: null as string | null, // TODO: provide (E.164, e.g. +91…)
-    whatsapp: null as string | null, // TODO: provide (digits only, with country code, for wa.me)
-    address: null as string | null, // TODO: provide office address
+    whatsapp: "918805705550" as string | null, // digits with country code, for wa.me
+    address: null as string | null, // not published for now (hidden wherever it's null)
     responsePromise: "We reply within 24 hours", // brief §7/§8 — TODO: confirm
     /** The real person who replies to leads (contact page + auto-reply signature). */
     replier: {
@@ -44,6 +44,8 @@ export const site = {
     { label: "Dribbble", href: null },
     { label: "GitHub", href: null },
   ] as Social[],
+  /** Pages switched off for now (their routes 404 and every link to them is hidden). */
+  features: { careers: false },
   summitAltitude: 8848, // metres — the altitude meter's summit (brief §5)
   /** Home "The Path" numbers (live site and demo). Real figures only. */
   stats: {
@@ -135,7 +137,6 @@ export const footerNav: { heading: string; items: NavItem[] }[] = [
       { label: "Work", href: "/work" },
       { label: "Process", href: "/process" },
       { label: "About", href: "/about" },
-      { label: "Careers", href: "/careers" },
       { label: "FAQ", href: "/faq" },
       { label: "Contact", href: "/contact" },
       // Journal is version 2 (brief §12) — link added when it ships.

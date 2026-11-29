@@ -489,7 +489,7 @@ try {
   // The capabilities deck form is off the site until the PDF exists (DeckRequest.tsx).
 
   /* ---------------------------------------------------------- job application */
-  {
+  if ((await detailRoutes(BASE)).job) {
     const run = "careers";
     reset();
     const { page, ctx, errors } = await newPage();

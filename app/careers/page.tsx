@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { ApplicationForm } from "@/components/forms/ApplicationForm";
 import { DotIllustration } from "@/components/dot/DotIllustration";
 import { PageIntro } from "@/components/layout/PageIntro";
@@ -10,6 +11,7 @@ import { careers } from "@/content/studio";
 import { getJobs } from "@/lib/cms";
 import { demo } from "@/lib/demo";
 import { pageMetadata } from "@/lib/seo";
+import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Careers",
@@ -19,6 +21,7 @@ export const metadata = pageMetadata({
 
 /** Careers (brief §6): why work here, benefits, hiring process, open roles, general application. */
 export default async function CareersPage() {
+  if (!site.features.careers) notFound(); // careers is off for now (lib/site.ts)
   const openRoles = (await getJobs()).filter((j) => j.open);
 
   return (

@@ -2,12 +2,13 @@ import { AboutClimb } from "@/components/about/AboutClimb";
 import { MediaFrame } from "@/components/cms/MediaFrame";
 import { TransitionLink } from "@/components/motion/PageTransition";
 import { Container } from "@/components/ui/Container";
-import { DraftNotice } from "@/components/ui/DraftNotice";
 import { Todo } from "@/components/ui/Todo";
 import { values } from "@/content/studio";
 import { getTeam } from "@/lib/cms";
 import { demo } from "@/lib/demo";
+import { summitRegister } from "@/content/team";
 import { pageMetadata } from "@/lib/seo";
+import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "About",
@@ -44,22 +45,17 @@ export default async function AboutPage() {
             The logbook at the top of a climb. We sign it every time we reach somewhere new.
           </p>
         </div>
-        <DraftNotice what="values and story" />
         <div className="about-register mt-10">
           <div className="flex justify-between gap-4 border-b-[1.5px] border-ink pb-3.5">
             <span className="label text-ink-soft">Pinnacle Studios · summit register</span>
             <span className="label text-ink-soft">Vol. 1</span>
           </div>
           <ol>
-            {[0, 1, 2].map((i) => (
-              <li key={i}>
-                <span className="font-bold tracking-[0.04em] tabular-nums">
-                  {demo?.milestones[i]?.year ?? <Todo>year</Todo>}
-                </span>
-                <span className="about-register-entry">
-                  {demo?.milestones[i]?.text ?? <Todo>milestone (real numbers only)</Todo>}
-                </span>
-                <span className="about-register-sig">{i ? "the rope team" : "the founders"}</span>
+            {summitRegister.map((m) => (
+              <li key={m.text}>
+                <span className="font-bold tracking-[0.04em] tabular-nums">{m.year}</span>
+                <span className="about-register-entry">{m.text}</span>
+                <span className="about-register-sig">{m.sig}</span>
               </li>
             ))}
           </ol>
@@ -92,19 +88,21 @@ export default async function AboutPage() {
         </ul>
       </Container>
 
-      <Container as="section" aria-label="Careers" className="pb-24">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t-[1.5px] border-ink pt-6">
-          <p className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold tracking-[-0.03em]">
-            Want to guide with us?
-          </p>
-          <TransitionLink href="/careers" className="link-trail rounded-sm text-lg font-semibold">
-            See careers{" "}
-            <span aria-hidden className="link-arrow">
-              →
-            </span>
-          </TransitionLink>
-        </div>
-      </Container>
+      {site.features.careers && (
+        <Container as="section" aria-label="Careers" className="pb-24">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t-[1.5px] border-ink pt-6">
+            <p className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold tracking-[-0.03em]">
+              Want to guide with us?
+            </p>
+            <TransitionLink href="/careers" className="link-trail rounded-sm text-lg font-semibold">
+              See careers{" "}
+              <span aria-hidden className="link-arrow">
+                →
+              </span>
+            </TransitionLink>
+          </div>
+        </Container>
+      )}
     </>
   );
 }

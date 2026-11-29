@@ -158,7 +158,15 @@ export function AboutClimb({
               <span className="about-guide-photo">
                 {m.photo?.kind === "image" ? (
                   <Img src={m.photo.url} alt="" fill sizes="68px" />
-                ) : null}
+                ) : (
+                  <span className="grid h-full place-items-center text-lg font-semibold tracking-[-0.02em]">
+                    {(m.name ?? "")
+                      .split(" ")
+                      .map((w) => w[0])
+                      .join("")
+                      .slice(0, 2)}
+                  </span>
+                )}
               </span>
               <span>
                 <span className="block text-[1.0625rem] leading-tight font-bold">

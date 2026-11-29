@@ -58,7 +58,7 @@ export function grievanceRows(g: {
     ["Designation", fill(g.designation, "title, e.g. Founder")],
     ["Email", g.email ? <a href={`mailto:${g.email}`}>{g.email}</a> : <Todo>grievance email</Todo>],
     ["Phone", g.phone ? <a href={`tel:${g.phone}`}>{g.phone}</a> : <Todo>phone number</Todo>],
-    ["Address", fill(g.address, "full postal address, India")],
+    ...(g.address ? [["Address", g.address]] : []),
     ["Hours", g.hours],
   ];
 }

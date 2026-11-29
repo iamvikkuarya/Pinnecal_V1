@@ -47,15 +47,16 @@ export default function PrivacyPage() {
           body: (
             <>
               <p>
-                This Privacy Policy explains how Pinnacle Studios,{" "}
-                {fill(site.legalName, "legal name of the entity")},{" "}
-                {fill(legal.entityType, "type of entity, e.g. private limited company")}, with its
-                registered office at {fill(contact.address, "full address")}, India (“Pinnacle
-                Studios”, “we”, “us”), collects, uses, shares and protects your personal data. It
-                applies when you visit <a href={site.url}>{site.url.replace(/^https?:\/\//, "")}</a>{" "}
-                (the “Website”), follow or interact with our social media accounts including
-                Instagram (together with the Website, the “Platforms”), contact us, or use our
-                creative, design, video, animation and related digital services (the “Services”).
+                This Privacy Policy explains how Pinnacle Studios
+                {site.legalName && `, ${site.legalName}`}
+                {legal.entityType && `, ${legal.entityType}`}
+                {contact.address && `, with its registered office at ${contact.address}`}, India
+                (“Pinnacle Studios”, “we”, “us”), collects, uses, shares and protects your personal
+                data. It applies when you visit{" "}
+                <a href={site.url}>{site.url.replace(/^https?:\/\//, "")}</a> (the “Website”),
+                follow or interact with our social media accounts including Instagram (together with
+                the Website, the “Platforms”), contact us, or use our creative, design, video,
+                animation and related digital services (the “Services”).
               </p>
               <p>
                 For the purposes of Indian law we are the “Data Fiduciary” (and a “body corporate”)

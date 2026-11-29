@@ -14,7 +14,7 @@ const routes: { path: string; priority: number }[] = [
   ...services.map((s) => ({ path: `/services/${s.slug}`, priority: 0.8 })),
   { path: "/process", priority: 0.7 },
   { path: "/about", priority: 0.7 },
-  { path: "/careers", priority: 0.5 },
+  ...(site.features.careers ? [{ path: "/careers", priority: 0.5 }] : []),
   { path: "/faq", priority: 0.6 },
   { path: "/contact", priority: 0.9 },
   { path: "/contact/book", priority: 0.6 },
@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((p) => !p.placeholder)
       .map((p) => ({ path: `/work/${p.slug}`, priority: 0.8 })),
     ...jobs
-      .filter((j) => j.open && !j.placeholder)
+      .filter((j) => site.features.careers && j.open && !j.placeholder)
       .map((j) => ({ path: `/careers/${j.slug}`, priority: 0.5 })),
   ];
   const lastModified = new Date();

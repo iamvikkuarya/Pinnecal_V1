@@ -28,7 +28,7 @@ const ROUTES = [
   "/services/web-development",
   "/process",
   "/about",
-  DETAIL.job,
+  ...(DETAIL.job ? [DETAIL.job] : []),
   "/faq",
   "/contact",
   "/cookies",

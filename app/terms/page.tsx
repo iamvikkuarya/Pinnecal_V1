@@ -75,8 +75,8 @@ export default function TermsPage() {
             <>
               <p>
                 These Terms and Conditions (“Terms”) are a legally binding agreement between you and
-                Pinnacle Studios, {fill(site.legalName, "legal name of the entity")},{" "}
-                {fill(legal.entityType, "type of entity")} (“Pinnacle Studios”, “we”, “us”). They
+                Pinnacle Studios{site.legalName && `, ${site.legalName}`}
+                {legal.entityType && `, ${legal.entityType}`} (“Pinnacle Studios”, “we”, “us”). They
                 govern your use of <a href={site.url}>{site.url.replace(/^https?:\/\//, "")}</a>{" "}
                 (the “Website”), our social media accounts (together with the Website, the
                 “Platforms”) and any creative, design, video, animation, social media content or
@@ -143,12 +143,12 @@ export default function TermsPage() {
                 label="Business details"
                 head={["Detail", "Information"]}
                 rows={[
-                  ["Legal name", fill(site.legalName, "legal name of entity")],
-                  ["Address", fill(contact.address, "registered or principal address, India")],
+                  ["Name", site.legalName ?? site.name],
+                  ...(contact.address ? [["Address", contact.address]] : []),
                   ["Email", email],
                   ["Phone", phone],
-                  ["GSTIN", fill(site.registrationNumber, "GSTIN, if registered")],
-                  ["Udyam registration", fill(legal.udyam, "number, if registered")],
+                  ...(site.registrationNumber ? [["GSTIN", site.registrationNumber]] : []),
+                  ...(legal.udyam ? [["Udyam registration", legal.udyam]] : []),
                 ]}
               />
             </>
@@ -711,8 +711,9 @@ export default function TermsPage() {
                 </li>
               </ul>
               <p>
-                Questions about these Terms: {email}, {phone},{" "}
-                {fill(contact.address, "postal address")}.
+                Questions about these Terms: {email}
+                {contact.phone && <>, {phone}</>}
+                {contact.address && `, ${contact.address}`}.
               </p>
             </>
           ),

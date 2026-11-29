@@ -8,12 +8,14 @@ import { Container } from "@/components/ui/Container";
 import { Todo } from "@/components/ui/Todo";
 import { getJob, getJobs } from "@/lib/cms";
 import { pageMetadata } from "@/lib/seo";
+import { site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
+  if (!site.features.careers) return [];
   return (await getJobs()).map((j) => ({ slug: j.slug }));
 }
 
@@ -31,6 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** Job post (brief §4 /careers/[role-slug]). */
 export default async function JobPage({ params }: Props) {
+  if (!site.features.careers) notFound(); // careers is off for now (lib/site.ts)
   const { slug } = await params;
   const job = await getJob(slug);
   if (!job) notFound();

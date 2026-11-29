@@ -1,15 +1,13 @@
 import { cache } from "react";
 import { createClient } from "next-sanity";
 import { faqGroups as seedFaqs } from "@/content/seed/faqs";
-import { jobs as seedJobs, team as seedTeam } from "@/content/seed/people";
-import {
-  projects as seedProjects,
-  testimonials as seedTestimonials,
-} from "@/content/seed/projects";
+import { jobs as seedJobs } from "@/content/seed/people";
+import { projects as seedProjects } from "@/content/seed/projects";
 import { services as seedServices } from "@/content/seed/services";
-import { demoTestimonials } from "@/content/demo/projects";
 import { realProjects } from "@/content/projects";
-import { demoJobs, demoStudio, demoTeam } from "@/content/demo/studio";
+import { realTeam } from "@/content/team";
+import { clientTestimonials } from "@/content/testimonials";
+import { demoJobs, demoStudio } from "@/content/demo/studio";
 import { demoMode } from "@/lib/demo";
 import { apiVersion, cmsEnabled, dataset, projectId } from "@/sanity/env";
 import * as q from "./queries";
@@ -57,8 +55,9 @@ const local = demoMode
   ? {
       // Only real case studies, in demo mode too (the fictional demo projects are off).
       projects: realProjects,
-      testimonials: demoTestimonials,
-      team: demoTeam,
+      // Real clients (content/testimonials.ts), in demo mode too.
+      testimonials: clientTestimonials,
+      team: realTeam,
       jobs: demoJobs,
       services: seedServices.map((s) => ({
         ...s,
@@ -68,8 +67,8 @@ const local = demoMode
     }
   : {
       projects: realProjects.length ? realProjects : seedProjects,
-      testimonials: seedTestimonials,
-      team: seedTeam,
+      testimonials: clientTestimonials,
+      team: realTeam,
       jobs: seedJobs,
       services: seedServices,
     };
