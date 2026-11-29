@@ -38,13 +38,19 @@ export const site = {
     },
   },
   socials: [
-    { label: "Instagram", href: null },
-    { label: "LinkedIn", href: null },
+    { label: "Instagram", href: "https://www.instagram.com/pinnaclestudios.in/" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/pinnacle-studios2/" },
     { label: "Behance", href: null },
     { label: "Dribbble", href: null },
     { label: "GitHub", href: null },
   ] as Social[],
   summitAltitude: 8848, // metres — the altitude meter's summit (brief §5)
+  /** Home "The Path" numbers (live site and demo). Real figures only. */
+  stats: {
+    projectsShipped: "4",
+    clientRating: "4.7/5",
+    replyTime: "24h", // matches contact.responsePromise
+  },
   /**
    * The details the Privacy Policy and Terms publish (app/privacy, app/terms). Legal name,
    * registered address and GSTIN are above (legalName, contact.address,

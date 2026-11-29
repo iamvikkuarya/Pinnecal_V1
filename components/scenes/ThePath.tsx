@@ -2,10 +2,9 @@ import { DotActorView } from "@/components/dot/DotActorView";
 import { TransitionLink } from "@/components/motion/PageTransition";
 import { Reveal } from "@/components/motion/Reveal";
 import { Container } from "@/components/ui/Container";
-import { Todo } from "@/components/ui/Todo";
 import { cn } from "@/lib/cn";
 import { contourRings } from "@/lib/contours";
-import { demo } from "@/lib/demo";
+import { services, site } from "@/lib/site";
 import { SceneMotion } from "./SceneMotion";
 import { RiseHeading } from "@/components/motion/RiseHeading";
 
@@ -39,8 +38,13 @@ const TRAIL =
 /** Contour lines around the summit the path leads to. */
 const RINGS = contourRings({ seed: 7, rings: 6, inner: 52, outer: 240 });
 
-// Brief §5: projects shipped, years, client rating, countries served — real numbers only.
-const NUMBERS = ["Projects shipped", "Years climbing", "Client rating", "Countries served"];
+// Brief §5: the key numbers. Real figures only (lib/site.ts → stats).
+const NUMBERS: [label: string, value: string][] = [
+  ["Projects shipped", site.stats.projectsShipped],
+  ["Services under one roof", String(services.length)],
+  ["Client rating", site.stats.clientRating],
+  ["Reply time", site.stats.replyTime],
+];
 
 export function ThePath() {
   return (
@@ -204,16 +208,10 @@ export function ThePath() {
           as="dl"
           className="relative mt-10 grid grid-cols-2 gap-x-6 gap-y-12 border-t border-line/40 pt-10 lg:mt-12 lg:grid-cols-4"
         >
-          {NUMBERS.map((label) => (
+          {NUMBERS.map(([label, value]) => (
             <div key={label}>
               <dt className="label text-ink-soft">{label}</dt>
-              <dd className="mt-3 font-display text-h2">
-                {demo?.numbers[label] ?? (
-                  <span className="align-middle text-base">
-                    <Todo>number</Todo>
-                  </span>
-                )}
-              </dd>
+              <dd className="mt-3 font-display text-h2">{value}</dd>
             </div>
           ))}
         </Reveal>

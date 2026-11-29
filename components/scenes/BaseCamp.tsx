@@ -1,9 +1,8 @@
 import type { CSSProperties } from "react";
 import { DotActorView } from "@/components/dot/DotActorView";
 import { Button } from "@/components/ui/Button";
+import { TransitionLink } from "@/components/motion/PageTransition";
 import { Container } from "@/components/ui/Container";
-import { Todo } from "@/components/ui/Todo";
-import { demo } from "@/lib/demo";
 import { ridgePath, ridgeY, type RidgeOptions } from "@/lib/ridges";
 import { ctaHref, site } from "@/lib/site";
 import { CursorTrail } from "./CursorTrail";
@@ -29,14 +28,18 @@ import { SceneMotion } from "./SceneMotion";
 
 const W = 1600;
 const H = 600;
-/** Demo-mode wordmarks (public/demo/logos, from `npm run demo:media`). */
-const DEMO_LOGOS = [
-  ["kestrel", "Kestrel"],
-  ["saffron-salt", "Saffron & Salt"],
-  ["tidewell", "Tidewell"],
-  ["arcline", "Arcline"],
-  ["folio", "Folio"],
-  ["northbay", "Northbay"],
+/**
+ * "Recent climbs": the university we work with, then each project's own mark, linking to
+ * its case study. Single-ink marks in public/logos (cut from the brand boards; use
+ * approved by each client). [file, name, href, width/height ratio, height in px — set
+ * per mark so lockups with small text stay legible and all read at a similar weight]
+ */
+const CLIMBS = [
+  ["mit-wpu", "MIT World Peace University", "/work?industry=Education", 580 / 160, 26],
+  ["draw-five", "Draw Five", "/work/draw-five", 584 / 160, 19],
+  ["the-venture", "The Venture", "/work/the-venture", 366 / 160, 28],
+  ["y20-conclave", "Y20 Conclave", "/work/y20-conclave", 1018 / 160, 18],
+  ["food-crush", "Food Crush", "/work/food-crush", 327 / 160, 22],
 ] as const;
 
 const RANGES: (RidgeOptions & { tone: number; depth: number })[] = [
@@ -138,36 +141,33 @@ export function BaseCamp() {
               See our work
             </Button>
           </div>
-          {/* Trust strip (brief §5): client logos or a countries line — TODO: real, permitted logos. */}
-          {demo ? (
-            <div
-              {...inStep(3)}
-              className="hero-trust mt-7 flex flex-col items-center gap-3 [@media(max-height:820px)]:mt-5"
-            >
-              <p className="label text-ink-soft">
-                Trusted by teams in {demo.numbers["Countries served"]} countries
-              </p>
-              <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2 opacity-70">
-                {DEMO_LOGOS.map(([file, name]) => (
-                  <li key={file}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG wordmarks */}
+          {/* Recent climbs (brief §5 trust strip): real clients and projects only. */}
+          <div
+            {...inStep(3)}
+            className="hero-trust mt-6 flex flex-col items-center gap-2.5 [@media(max-height:820px)]:mt-5"
+          >
+            <p className="label text-ink-soft">Recent climbs</p>
+            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              {CLIMBS.map(([file, name, href, ratio, h], i) => (
+                <li key={file} className={i === 0 ? "border-r border-line/40 pr-6" : undefined}>
+                  <TransitionLink
+                    href={href}
+                    className="block rounded-sm opacity-60 transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- tiny static marks */}
                     <img
-                      src={`/demo/logos/${file}.svg`}
+                      src={`/logos/${file}.png`}
                       alt={name}
-                      height={20}
-                      className="h-5 w-auto"
+                      height={h}
+                      width={Math.round(h * ratio)}
+                      style={{ height: h }}
+                      className="w-auto"
                     />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <div {...inStep(3)} className="hero-trust mt-6 text-sm text-ink-soft">
-              <Todo>
-                trust strip — client logos or &ldquo;Trusted by teams in N countries&rdquo;
-              </Todo>
-            </div>
-          )}
+                  </TransitionLink>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Container>
 
         {/* The ranges fill whatever height is left, so the whole scene fits one screen. */}

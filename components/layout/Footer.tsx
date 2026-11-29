@@ -109,24 +109,21 @@ export function Footer() {
                 Follow the climb
               </h2>
               <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                {site.socials.map((s) => (
-                  <li key={s.label}>
-                    {s.href ? (
+                {/* Only accounts that exist (lib/site.ts socials with an href). */}
+                {site.socials
+                  .filter((s) => s.href)
+                  .map((s) => (
+                    <li key={s.label}>
                       <a
-                        href={s.href}
+                        href={s.href!}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="hover:underline"
                       >
                         {s.label}
                       </a>
-                    ) : (
-                      <span className="text-ink-soft">
-                        {s.label} <Todo>URL</Todo>
-                      </span>
-                    )}
-                  </li>
-                ))}
+                    </li>
+                  ))}
               </ul>
             </section>
 
