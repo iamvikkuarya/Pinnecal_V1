@@ -68,7 +68,7 @@ export function Header() {
       <div className="mx-auto flex h-full max-w-[calc(var(--pn-max)+2*var(--pn-gutter))] items-center justify-between gap-6 px-[var(--pn-gutter)]">
         <TransitionLink
           href="/"
-          aria-label="Pinnacle Studios — home"
+          aria-label="Pinnacle Studios, home"
           className="-m-2 rounded-md p-2"
           data-dot-anchor="nav-logo"
         >

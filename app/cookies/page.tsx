@@ -98,7 +98,7 @@ const ANALYTICS: Row[] = [
           name: "Plausible",
           where: "No cookies",
           purpose: "Privacy-friendly page counts. Stores nothing in your browser.",
-          lasts: "—",
+          lasts: "Nothing stored",
         },
       ]
     : []),
@@ -146,8 +146,8 @@ export default function CookiesPage() {
       title="Cookie policy"
       intro={
         <p>
-          We keep this short: {site.name} uses only what the site needs to work, plus analytics if —
-          and only if — you say yes.
+          We keep this short: {site.name} uses only what the site needs to work, plus analytics if,
+          and only if, you say yes.
         </p>
       }
       sections={[

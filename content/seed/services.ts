@@ -22,7 +22,7 @@ export const services: Service[] = [
     name: "Web Design & Development",
     summary: "Fast, memorable websites designed and built in-house.",
     whatItIs:
-      "Marketing sites, product sites and content-rich platforms — designed around your story and engineered to be fast, accessible and easy to update.",
+      "Marketing sites, product sites and content-rich platforms, designed around your story and engineered to be fast, accessible and easy to update.",
     whoFor: "Founders, growing companies and brands whose website is their best salesperson.",
     problems: [
       "Your site looks like everyone else’s and doesn’t convert.",
@@ -38,7 +38,7 @@ export const services: Service[] = [
     ],
     process: process(
       "Goals, audience, competitors and a content audit.",
-      "Modern, fast front-end and a CMS — tested on real devices.",
+      "Modern, fast front-end and a CMS, tested on real devices.",
     ),
     techStack: [
       "Next.js",
@@ -52,7 +52,7 @@ export const services: Service[] = [
     faqs: [
       {
         question: "Can my team edit the site after launch?",
-        answer: ["Yes — content lives in a CMS built for your team, and we train you on it."],
+        answer: ["Yes, content lives in a CMS built for your team, and we train you on it."],
         draft: true,
       },
       {
@@ -68,7 +68,7 @@ export const services: Service[] = [
     name: "Web Apps & SaaS",
     summary: "Product-grade web applications, from first release to scale.",
     whatItIs:
-      "Dashboards, portals, internal tools and SaaS products — designed for daily use and built to grow.",
+      "Dashboards, portals, internal tools and SaaS products, designed for daily use and built to grow.",
     whoFor:
       "Startups shipping a first version and teams modernising a product people already rely on.",
     problems: [
@@ -108,7 +108,7 @@ export const services: Service[] = [
     name: "Mobile Apps",
     summary: "iOS and Android apps that feel at home on every device.",
     whatItIs:
-      "Cross-platform and native mobile apps — from first prototype to App Store and Play Store launch.",
+      "Cross-platform and native mobile apps, from first prototype to App Store and Play Store launch.",
     whoFor: "Products where the phone is the main way customers meet you.",
     problems: [
       "You need iOS and Android without building everything twice.",
@@ -172,7 +172,7 @@ export const services: Service[] = [
     faqs: [
       {
         question: "Can you design for our developers to build?",
-        answer: ["Yes — we deliver developer-ready files and stay available during the build."],
+        answer: ["Yes, we deliver developer-ready files and stay available during the build."],
         draft: true,
       },
     ],
@@ -206,7 +206,7 @@ export const services: Service[] = [
     faqs: [
       {
         question: "Can you migrate our existing store?",
-        answer: ["Yes — products, customers and content. TODO: confirm scope limits."],
+        answer: ["Yes: products, customers and content. TODO: confirm scope limits."],
         draft: true,
       },
     ],
@@ -217,7 +217,7 @@ export const services: Service[] = [
     name: "Branding & Motion",
     summary: "Identities and motion systems with character.",
     whatItIs:
-      "Brand identity, visual systems, mascots and motion — the kind of character that made our Dot.",
+      "Brand identity, visual systems, mascots and motion: the kind of character that made our Dot.",
     whoFor: "New companies finding their voice and established ones ready for a refresh.",
     problems: [
       "Your brand looks dated or forgettable.",
@@ -240,7 +240,7 @@ export const services: Service[] = [
     faqs: [
       {
         question: "Do you make social reels too?",
-        answer: ["Yes — the same characters and motion system carry across reels and posts."],
+        answer: ["Yes, the same characters and motion system carry across reels and posts."],
         draft: true,
       },
     ],

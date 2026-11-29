@@ -19,7 +19,7 @@ import { RiseHeading } from "@/components/motion/RiseHeading";
 const STATEMENTS = [
   {
     kicker: "What we do",
-    text: "We design and build websites, web apps and mobile products — strategy to launch, under one roof.",
+    text: "We design and build websites, web apps and mobile products, from strategy to launch, under one roof.",
   },
   {
     kicker: "Who we do it for",

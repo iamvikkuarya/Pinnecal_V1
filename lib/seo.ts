@@ -38,14 +38,14 @@ export function pageMetadata({ title, description, path, noIndex, eyebrow }: Pag
     url: ogImageUrl(title, label),
     width: 1200,
     height: 630,
-    alt: `${title} — ${site.name}`,
+    alt: `${title} | ${site.name}`,
   };
   return {
     title,
     description,
     alternates: { canonical: path },
     openGraph: {
-      title: `${title} — ${site.name}`,
+      title: `${title} | ${site.name}`,
       description,
       url: path,
       siteName: site.name,
@@ -55,7 +55,7 @@ export function pageMetadata({ title, description, path, noIndex, eyebrow }: Pag
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} — ${site.name}`,
+      title: `${title} | ${site.name}`,
       description,
       images: [image.url],
     },

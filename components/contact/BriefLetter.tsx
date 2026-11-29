@@ -28,6 +28,7 @@ import {
 } from "@/lib/forms/brief";
 import { NOTE_KEY } from "@/lib/forms/note";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
+import { emote } from "./emote";
 
 /**
  * The project brief as a note (/contact): one sentence with blanks to fill in.
@@ -100,6 +101,8 @@ export function BriefLetter() {
   const [enhanced, setEnhanced] = useState(false);
   const [done, setDone] = useState(false);
   const root = useRef<HTMLFormElement>(null);
+  /** Blanks the Dot has already cheered for (once each). */
+  const cheered = useRef(new Set<string>());
   const { navigate } = useTransitionRouter();
 
   const set = <K extends keyof Values>(key: K, value: Values[K]) => {
@@ -162,9 +165,11 @@ export function BriefLetter() {
       // Mirroring the server action's result into the form.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setErrors(state.errors);
+      emote("dizzy");
     }
     if (state.status === "success") {
       setDone(true);
+      emote("celebrate");
       track("form_submitted", { form: "brief" });
       try {
         localStorage.removeItem(DRAFT_KEY);
@@ -200,6 +205,7 @@ export function BriefLetter() {
       const first = ORDER.find((f) => all[f]);
       const el = first ? root.current?.querySelector<HTMLElement>(`[data-field="${first}"]`) : null;
       el?.focus();
+      emote("dizzy");
       return;
     }
     // Otherwise the server action runs.
@@ -237,7 +243,10 @@ export function BriefLetter() {
         aria-haspopup="true"
         aria-expanded={open === kind}
         data-invalid={errors[field] ? "" : undefined}
-        onClick={() => setOpen(open === kind ? null : kind)}
+        onClick={(e) => {
+          if (open !== kind) emote("curious", { toward: e.currentTarget });
+          setOpen(open === kind ? null : kind);
+        }}
         className={cn("letter-blank letter-pick", filled && "is-filled")}
       >
         {label}
@@ -307,6 +316,7 @@ export function BriefLetter() {
           data-option=""
           onClick={() => {
             set("budget", b.id);
+            emote("excited");
             setOpen(null);
           }}
         >
@@ -326,6 +336,7 @@ export function BriefLetter() {
           data-option=""
           onClick={() => {
             set("timeline", t.id);
+            emote("excited");
             setOpen(null);
           }}
         >
@@ -352,6 +363,13 @@ export function BriefLetter() {
         placeholder={placeholder}
         value={v[field]}
         onChange={(e) => set(field, e.target.value)}
+        onFocus={(e) => emote("curious", { toward: e.currentTarget })}
+        onBlur={(e) => {
+          if (e.currentTarget.value.trim() && !cheered.current.has(field)) {
+            cheered.current.add(field);
+            emote("excited");
+          } else emote("idle");
+        }}
         size={1}
         className={cn("letter-blank", v[field].trim() && "is-filled")}
         {...extra}

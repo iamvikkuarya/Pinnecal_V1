@@ -43,7 +43,7 @@ export default function ConsentBanner({
       {configured ? (
         <p className="mt-2 text-sm text-ink-soft">
           We’d like to use analytics cookies to see which pages help and where people get stuck.
-          Only if you say yes — the site works the same either way.{" "}
+          Only if you say yes. The site works the same either way.{" "}
           <a href="/cookies" className="underline underline-offset-2">
             Cookie policy
           </a>

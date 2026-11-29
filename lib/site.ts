@@ -150,7 +150,7 @@ export const legalNav: NavItem[] = [
   { label: "Cookies", href: "/cookies" },
 ];
 
-export function whatsappHref(message = "Hi Pinnacle Studios — I'd like to talk about a project.") {
+export function whatsappHref(message = "Hi Pinnacle Studios! I'd like to talk about a project.") {
   if (!site.contact.whatsapp) return null;
   return `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(message)}`;
 }

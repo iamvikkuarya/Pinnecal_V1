@@ -108,7 +108,7 @@ export function MobileMenu({ pathname }: { pathname: string }) {
           <div className="flex h-[var(--pn-header-h)] shrink-0 items-center justify-between">
             <TransitionLink
               href="/"
-              aria-label="Pinnacle Studios — home"
+              aria-label="Pinnacle Studios, home"
               onClick={() => closeMenu()}
               className="-m-2 rounded-md p-2"
             >

@@ -21,7 +21,7 @@ export function DeckRequest() {
   if (state.status === "success") {
     return (
       <p role="status" className="text-[0.9375rem]">
-        On its way — check your inbox for the capabilities deck.
+        On its way. Check your inbox for the capabilities deck.
       </p>
     );
   }

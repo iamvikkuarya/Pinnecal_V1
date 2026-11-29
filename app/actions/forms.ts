@@ -53,7 +53,7 @@ export async function submitBrief(_prev: FormState, fd: FormData): Promise<FormS
       status: "error",
       message:
         spam.reason === "rate-limited"
-          ? "That’s a lot of briefs in a short time — please wait a few minutes and try again."
+          ? "That’s a lot of briefs in a short time. Please wait a few minutes and try again."
           : "We couldn’t confirm you’re human. Please try again.",
     };
   }
@@ -89,7 +89,7 @@ export async function submitBrief(_prev: FormState, fd: FormData): Promise<FormS
       { label: "Heard via", value: input.source ? labelOf.source(input.source) : "" },
       {
         label: "Lead score",
-        value: `${score.score} (${score.tier}) — ${score.reasons.join(", ")}`,
+        value: `${score.score} (${score.tier}): ${score.reasons.join(", ")}`,
       },
     ],
     data: {
@@ -111,7 +111,7 @@ export async function submitBrief(_prev: FormState, fd: FormData): Promise<FormS
   });
 
   if (!report.captured) {
-    return { status: "error", message: `Sorry — your brief didn’t go through. ${FALLBACK}` };
+    return { status: "error", message: `Sorry, your brief didn’t go through. ${FALLBACK}` };
   }
   return { status: "success", ref };
 }
@@ -154,7 +154,7 @@ export async function submitQuick(_prev: FormState, fd: FormData): Promise<FormS
     meta: await meta(fd, spam.ip),
   });
   if (!report.captured)
-    return { status: "error", message: `Sorry — that didn’t go through. ${FALLBACK}` };
+    return { status: "error", message: `Sorry, that didn’t go through. ${FALLBACK}` };
   return { status: "success", ref };
 }
 
@@ -176,7 +176,7 @@ export async function subscribeNewsletter(_prev: FormState, fd: FormData): Promi
 
   const result = await subscribe(email);
   if (result === "failed")
-    return { status: "error", message: "Sign-up didn’t work just now — please try again later." };
+    return { status: "error", message: "Sign-up didn’t work just now. Please try again later." };
   return { status: "success", ref: "ok" };
 }
 
@@ -242,7 +242,7 @@ export async function submitApplication(_prev: FormState, fd: FormData): Promise
     errors.portfolio =
       "Add a link to your portfolio, GitHub, LinkedIn or CV (starting with https://).";
   if (input.message.length < 20)
-    errors.message = "A few sentences about you — at least 20 characters.";
+    errors.message = "A few sentences about you (at least 20 characters).";
   if (fd.get("consent") !== "on")
     errors.consent = "Please agree so we can review your application.";
   if (Object.keys(errors).length)
@@ -255,7 +255,7 @@ export async function submitApplication(_prev: FormState, fd: FormData): Promise
     createdAt: new Date().toISOString(),
     name: input.name,
     email: input.email,
-    title: `Application from ${input.name}${input.role ? ` — ${input.role}` : ""}`,
+    title: `Application from ${input.name}${input.role ? `, ${input.role}` : ""}`,
     score: null,
     rows: [
       { label: "Role", value: input.role || "General application" },

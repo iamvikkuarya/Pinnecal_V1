@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Services",
   description:
-    "The Climb — web design and development, web apps, mobile apps, product design, e-commerce, branding and care plans.",
+    "The Climb: web design and development, web apps, mobile apps, product design, e-commerce, branding and care plans.",
   path: "/services",
 });
 

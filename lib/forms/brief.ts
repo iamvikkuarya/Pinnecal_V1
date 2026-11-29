@@ -117,12 +117,12 @@ export function validateBriefFields(input: BriefInput, fields: readonly string[]
 
   if (want("projectTypes")) {
     if (input.projectTypes.length === 0)
-      e.projectTypes = "Pick at least one — “Not sure yet” is fine.";
+      e.projectTypes = "Pick at least one. “Not sure yet” is fine.";
     else if (input.projectTypes.some((t) => !typeIds.includes(t)))
       e.projectTypes = "Please choose from the options.";
   }
   if (want("about") && input.about.length < 20) {
-    e.about = "A couple of sentences helps us prepare — at least 20 characters.";
+    e.about = "A couple of sentences helps us prepare (at least 20 characters).";
   }
   if (want("budget") && !BUDGETS[input.currency].some((b) => b.id === input.budget)) {
     e.budget = "Choose a range (or “Not sure yet”).";

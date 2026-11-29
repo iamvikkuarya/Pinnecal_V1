@@ -8,7 +8,7 @@ import { services } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Work",
-  description: "Peaks conquered — selected websites, apps and brands by Pinnacle Studios.",
+  description: "Peaks conquered: selected websites, apps and brands by Pinnacle Studios.",
   path: "/work",
 });
 

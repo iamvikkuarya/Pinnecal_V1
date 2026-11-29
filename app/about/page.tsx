@@ -12,7 +12,7 @@ import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "About",
-  description: "The Guides — the story, values and people behind Pinnacle Studios.",
+  description: "The Guides: the story, values and people behind Pinnacle Studios.",
   path: "/about",
 });
 

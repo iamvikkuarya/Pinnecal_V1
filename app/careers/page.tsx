@@ -15,7 +15,7 @@ import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Careers",
-  description: "Climb with us — open roles and life at Pinnacle Studios.",
+  description: "Climb with us: open roles and life at Pinnacle Studios.",
   path: "/careers",
 });
 
@@ -97,7 +97,7 @@ export default async function CareersPage() {
           <div className="mt-10 flex items-center gap-6 rounded-md border border-dashed border-line p-8">
             <DotIllustration pose="idle" id="no-roles" size="40px" />
             <p className="text-ink-soft">
-              No open roles right now — but we always want to meet great people. Send a general
+              No open roles right now, but we always want to meet great people. Send a general
               application below.
             </p>
           </div>

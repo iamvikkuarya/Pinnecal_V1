@@ -22,7 +22,7 @@ export default async function FaqPage() {
       <PageIntro
         eyebrow="FAQ"
         title="Questions, answered."
-        intro="The things people ask us most. Can’t find yours? Ask it in your brief — we reply within 24 hours."
+        intro="The things people ask us most. Can’t find yours? Ask it in your brief. We reply within 24 hours."
       />
       <Container as="section" aria-label="Frequently asked questions" className="pb-20">
         <nav aria-label="FAQ topics" className="mb-14 flex flex-wrap gap-2">

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <Container as="section" className="flex min-h-[70svh] flex-col justify-center py-24">
-      <DocumentTitle title={`Lost trail — ${site.name}`} />
+      <DocumentTitle title={`Lost trail | ${site.name}`} />
       {/* Lost Dot: holds a tiny map, looks around (brief §3, §6). */}
       <div aria-hidden className="mb-10 flex items-end gap-4">
         <DotActorView size="76px" priority={50} base="lost" interactive />

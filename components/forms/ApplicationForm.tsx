@@ -16,7 +16,7 @@ export function ApplicationForm({ role = "" }: { role?: string }) {
   if (state.status === "success") {
     return (
       <div role="status" className="rounded-md border border-line/40 bg-surface p-7">
-        <p className="font-display text-h3">Application received — thank you.</p>
+        <p className="font-display text-h3">Application received. Thank you.</p>
         <p className="mt-2 text-ink-soft">We read every application and will reply either way.</p>
       </div>
     );

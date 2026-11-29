@@ -24,7 +24,7 @@ const NEXT_STEPS = [
     title: "Discovery call",
     body: "20–30 minutes to understand your goals, users and constraints.",
   },
-  { title: "Proposal in 3–5 days", body: "Scope, timeline and cost — clear and in writing." },
+  { title: "Proposal in 3–5 days", body: "Scope, timeline and cost, all clear and in writing." },
 ];
 
 /** Thank-you page (brief §8): the note you sent, posted to the summit as a postcard, then next steps. */
@@ -77,7 +77,7 @@ export default async function ThankYouPage({
             Book the call now
           </Button>
           <span className="text-sm text-ink-soft">
-            Skip the back-and-forth — pick a time that suits you.
+            Skip the back-and-forth: pick a time that suits you.
           </span>
         </div>
 

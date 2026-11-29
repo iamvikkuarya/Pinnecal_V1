@@ -248,7 +248,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 <figcaption className="mt-4 text-sm text-ink-soft">
                   {project.testimonial?.name ?? <Todo>name</Todo>}
                   {project.testimonial?.role ? `, ${project.testimonial.role}` : ""}
-                  {project.testimonial?.company ? ` — ${project.testimonial.company}` : ""}
+                  {project.testimonial?.company ? `, ${project.testimonial.company}` : ""}
                 </figcaption>
               </figure>
             )}

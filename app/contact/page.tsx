@@ -1,6 +1,6 @@
 import { BriefLetter } from "@/components/contact/BriefLetter";
 import { Img } from "@/components/cms/Img";
-import { DotIllustration } from "@/components/dot/DotIllustration";
+import { ContactDot } from "@/components/contact/ContactDot";
 import { TransitionLink } from "@/components/motion/PageTransition";
 import { Container } from "@/components/ui/Container";
 import { Todo } from "@/components/ui/Todo";
@@ -44,7 +44,7 @@ export default function ContactPage() {
                 <Img src={replier.photo} alt="" fill sizes="52px" />
               </span>
             ) : (
-              <DotIllustration pose="happy" id="contact-reader" size="44px" />
+              <ContactDot />
             )}
             <p className="leading-tight">
               <span className="block font-bold">

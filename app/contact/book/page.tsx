@@ -28,7 +28,7 @@ export default function BookPage() {
         </h1>
         <p className="mt-6 max-w-xl text-lead text-ink-soft">
           Pick a time that suits you. We&rsquo;ll talk through your idea, answer questions and
-          suggest next steps — no pressure.
+          suggest next steps. No pressure.
         </p>
 
         <div className="mt-12 overflow-hidden rounded-md border border-line/40 bg-surface">

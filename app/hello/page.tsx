@@ -11,7 +11,7 @@ import { site, whatsappHref } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Hello from Instagram",
   description:
-    "Pinnacle Studios — our latest reel, best projects and a quick way to start a project.",
+    "Pinnacle Studios: our latest reel, best projects and a quick way to start a project.",
   path: "/hello",
 });
 

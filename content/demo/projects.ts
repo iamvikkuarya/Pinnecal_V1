@@ -70,7 +70,7 @@ function project(
   const { designText, shots, ...rest } = p;
   return {
     ...rest,
-    hero: img(`projects/${p.slug}/hero.webp`, `${p.client} — ${p.title}`),
+    hero: img(`projects/${p.slug}/hero.webp`, `${p.client}, ${p.title}`),
     preview: vid(p.slug, `${p.client}: interface in motion`),
     design: {
       text: designText,
@@ -179,7 +179,7 @@ export const demoProjects: Project[] = [
     year: 2024,
     liveUrl: null,
     summary:
-      "A medication and habit app for people managing long-term conditions — gentle reminders, no guilt.",
+      "A medication and habit app for people managing long-term conditions: gentle reminders, no guilt.",
     headlineResult: "71% 30-day retention",
     glance: {
       timeline: "5 months",
@@ -225,7 +225,7 @@ export const demoProjects: Project[] = [
       techStack: ["Next.js", "GSAP", "Sanity"],
     },
     challenge: [
-      "Charging is invisible infrastructure. Arcline needed to be noticed on streets, apps and investor decks — in one language.",
+      "Charging is invisible infrastructure. Arcline needed to be noticed on streets, apps and investor decks, in one language.",
     ],
     approach: [
       "A single arc becomes the logo, the charging-status animation and the map pin. Everything moves the way current flows.",

@@ -93,7 +93,7 @@ export function DotLab() {
         <p className="mt-6 max-w-2xl text-lead text-ink-soft">
           Every state from the character bible, driven by the same global controller the site uses:{" "}
           <code className="font-mono text-[0.85em]">dot.setState()</code>,{" "}
-          <code className="font-mono text-[0.85em]">dot.goTo()</code>. Name on hold — working name
+          <code className="font-mono text-[0.85em]">dot.goTo()</code>. Name on hold, working name
           “the Dot”.
         </p>
       </Container>
@@ -126,7 +126,7 @@ export function DotLab() {
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <Panel title="Move — dot.goTo()">
+              <Panel title="Move: dot.goTo()">
                 <div className="flex flex-wrap gap-2">
                   {(["a", "b", "c"] as const).map((n) => (
                     <LabButton key={n} onClick={() => void dot.goTo(`lab-${n}`)}>
@@ -136,7 +136,7 @@ export function DotLab() {
                   <LabButton onClick={() => void dot.goHome()}>Home</LabButton>
                 </div>
               </Panel>
-              <Panel title={`Size — ${size}px`}>
+              <Panel title={`Size: ${size}px`}>
                 <input
                   type="range"
                   min={24}
@@ -264,7 +264,7 @@ export function DotLab() {
                 <p className="mt-2 text-xs text-ink-soft">
                   Now:{" "}
                   {snap.reducedMotion
-                    ? "reduced — the Dot stays still and only blinks"
+                    ? "reduced: the Dot stays still and only blinks"
                     : "full motion"}
                 </p>
               </fieldset>
@@ -287,7 +287,7 @@ export function DotLab() {
             </div>
           </TryCard>
           <TryCard title="Curious">
-            Hover the card below — it stands in for a project.
+            Hover the card below. It stands in for a project.
             <div
               ref={curiousRef}
               data-dot-curious=""

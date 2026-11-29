@@ -2514,6 +2514,23 @@ a.services-chip:hover,
   }
 }
 
+/* /contact: the page's Dot beside "A real person reads every note" (ContactDot.tsx).
+   The figure box is 1.25× the Dot and anchored top-left, so it's nudged back to sit
+   centred on the two lines of text; then it floats gently. */
+.contact-dot > * {
+  translate: -5px -6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact-dot {
+    animation: pn-contact-float 2.8s ease-in-out infinite;
+  }
+}
+@keyframes pn-contact-float {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
 /* ---------- /contact: the note (BriefLetter.tsx) ---------- */
 .letter-note {
   margin-top: 2.25rem;

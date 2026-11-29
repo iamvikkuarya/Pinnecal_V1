@@ -18,7 +18,7 @@ export const faqGroups: FaqGroup[] = [
       ),
       d(
         "Do you work with fixed prices?",
-        "Yes — most projects are fixed price. Ongoing work runs as a dedicated team or a monthly retainer.",
+        "Yes, most projects are fixed price. Ongoing work runs as a dedicated team or a monthly retainer.",
       ),
       d("Do you take payment in INR and USD?", "TODO: confirm currencies and payment terms."),
     ],
@@ -31,7 +31,7 @@ export const faqGroups: FaqGroup[] = [
       d("How long does an app take?", "TODO: typical range for a first release."),
       d(
         "Can you work to a tight deadline?",
-        "Often, yes — tell us the date in your brief and we’ll say honestly what’s possible.",
+        "Often, yes. Tell us the date in your brief and we’ll say honestly what’s possible.",
       ),
     ],
   },
@@ -47,7 +47,7 @@ export const faqGroups: FaqGroup[] = [
         "How involved will I be?",
         "As much as you like. You’ll get weekly updates, a demo every sprint and a dedicated project manager.",
       ),
-      d("Will you sign an NDA?", "Yes — just ask, and we’ll sign one before you share details."),
+      d("Will you sign an NDA?", "Yes. Just ask, and we’ll sign one before you share details."),
     ],
   },
   {
@@ -60,7 +60,7 @@ export const faqGroups: FaqGroup[] = [
       ),
       d(
         "Will my site be fast and accessible?",
-        "Yes — we design to Core Web Vitals and WCAG 2.2 AA from the start.",
+        "Yes, we design to Core Web Vitals and WCAG 2.2 AA from the start.",
       ),
     ],
   },
@@ -74,7 +74,7 @@ export const faqGroups: FaqGroup[] = [
       ),
       d(
         "Do I get access to the source code and accounts?",
-        "TODO: confirm — repositories, hosting and CMS access.",
+        "TODO: confirm (repositories, hosting and CMS access).",
       ),
     ],
   },
@@ -88,7 +88,7 @@ export const faqGroups: FaqGroup[] = [
       ),
       d(
         "Do you support sites you didn’t build?",
-        "Often — after a short onboarding audit. TODO: confirm.",
+        "Often, after a short onboarding audit. TODO: confirm.",
       ),
     ],
   },

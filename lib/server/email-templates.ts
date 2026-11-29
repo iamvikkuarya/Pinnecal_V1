@@ -33,7 +33,7 @@ export function teamEmail(opts: {
 }) {
   const badge =
     opts.tier === "high"
-      ? `<p style="margin:0 0 20px;padding:10px 14px;background:#1e1e1e;color:#fbf8f2;border-radius:6px;font-weight:bold;">High-value lead — call within 2 hours</p>`
+      ? `<p style="margin:0 0 20px;padding:10px 14px;background:#1e1e1e;color:#fbf8f2;border-radius:6px;font-weight:bold;">High-value lead: call within 2 hours</p>`
       : "";
   const rows = opts.rows
     .filter((r) => r.value)
@@ -52,17 +52,17 @@ ${badge}
 export function deckEmail(deckUrl: string) {
   return shell(`
 <p style="margin:0 0 16px;">Hi,</p>
-<p style="margin:0 0 16px;">Here’s our capabilities deck — who we are, what we build and how we work.</p>
+<p style="margin:0 0 16px;">Here’s our capabilities deck: who we are, what we build and how we work.</p>
 <p style="margin:0 0 24px;"><a href="${esc(deckUrl)}" style="display:inline-block;padding:12px 20px;background:#ff5b27;color:#1e1e1e;text-decoration:none;border-radius:8px;font-weight:bold;">Download the deck</a></p>
-<p style="margin:0 0 16px;">If something in it sparks an idea, just reply — ${esc(site.contact.responsePromise.toLowerCase())}.</p>
-<p style="margin:0;color:#5e5e5c;">— ${esc(site.name)}</p>`);
+<p style="margin:0 0 16px;">If something in it sparks an idea, just reply. ${esc(site.contact.responsePromise.toLowerCase())}.</p>
+<p style="margin:0;color:#5e5e5c;">${esc(site.name)}</p>`);
 }
 
 export function applicationReplyEmail(firstName: string) {
   return shell(`
 <p style="margin:0 0 16px;">Hi ${esc(firstName)},</p>
-<p style="margin:0 0 16px;">Thanks for wanting to climb with us — your application is in. We read every one and will get back to you either way.</p>
-<p style="margin:0;color:#5e5e5c;">— ${esc(site.name)}</p>`);
+<p style="margin:0 0 16px;">Thanks for wanting to climb with us. Your application is in. We read every one and will get back to you either way.</p>
+<p style="margin:0;color:#5e5e5c;">${esc(site.name)}</p>`);
 }
 
 export function autoReplyEmail(opts: {
@@ -74,7 +74,7 @@ export function autoReplyEmail(opts: {
   const dot = `${site.url}/email/dot.png`;
   return shell(`
 <p style="margin:0 0 16px;">Hi ${esc(opts.firstName)},</p>
-<p style="margin:0 0 16px;">Thanks for telling us about your project — it’s safely at base camp with us. ${esc(site.contact.responsePromise)}.</p>
+<p style="margin:0 0 16px;">Thanks for telling us about your project. It’s safely at base camp with us. ${esc(site.contact.responsePromise)}.</p>
 <p style="margin:0 0 8px;"><strong>What happens next</strong></p>
 <ol style="margin:0 0 16px;padding-left:20px;">
   <li>We read your brief and reply within 24 hours.</li>

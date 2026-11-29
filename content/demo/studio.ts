@@ -18,7 +18,7 @@ export const demoTeam: TeamMember[] = [
     "aarav",
     "Aarav Mehta",
     "Founder & Design Director",
-    "Has climbed to Everest Base Camp twice — the second time on purpose.",
+    "Has climbed to Everest Base Camp twice. The second time on purpose.",
   ],
   [
     "meera",
@@ -99,7 +99,7 @@ const photo = (n: number, alt: string): Media => ({
 export const demoStudio = {
   story:
     "Pinnacle started with two friends, one borrowed desk and a belief that websites should be remembered, not just visited. Six years on, we're a small team that still sweats every pixel and every millisecond.",
-  mission: "Build digital products people remember — and that quietly work for years.",
+  mission: "Build digital products people remember, and that quietly work for years.",
   vision: "A studio where craft and speed stop being a trade-off.",
   /** /about: the story told as captions while the team climbs (*word* = accent italic). */
   storyBeats: [
@@ -162,7 +162,7 @@ export const demoStudio = {
   projectsFrom: "₹1.5L / $2.5k",
   industries: ["Fintech", "Healthcare", "Food & hospitality", "Mobility", "Education", "Retail"],
   benefits: [
-    "Hybrid weeks — your call",
+    "Hybrid weeks, your call",
     "A yearly learning budget",
     "Top-spec hardware",
     "Quiet December, half days",

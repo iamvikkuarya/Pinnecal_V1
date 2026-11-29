@@ -81,7 +81,7 @@ async function teamChannel(lead: Lead): Promise<ChannelResult> {
   const to =
     lead.kind === "application" ? (config.careersTo ?? config.resend.to) : config.resend.to;
   if (!to) return "skipped";
-  const subject = `${lead.score?.tier === "high" ? "🔥 " : ""}New ${KIND_LABEL[lead.kind]} — ${lead.name} (${lead.ref})`;
+  const subject = `${lead.score?.tier === "high" ? "🔥 " : ""}New ${KIND_LABEL[lead.kind]}: ${lead.name} (${lead.ref})`;
   return sendEmail(
     to,
     subject,
@@ -100,14 +100,14 @@ async function autoReplyChannel(lead: Lead): Promise<ChannelResult> {
   const first = lead.name.split(" ")[0] ?? lead.name;
   if (lead.kind === "deck") {
     if (!config.deckUrl) return "skipped";
-    return sendEmail(lead.email, `Our capabilities deck — ${site.name}`, deckEmail(config.deckUrl));
+    return sendEmail(lead.email, `Our capabilities deck | ${site.name}`, deckEmail(config.deckUrl));
   }
   if (lead.kind === "application") {
     return sendEmail(lead.email, `Thanks for applying, ${first}`, applicationReplyEmail(first));
   }
   return sendEmail(
     lead.email,
-    `Thanks, ${lead.name.split(" ")[0]} — we’ve got your brief`,
+    `Thanks, ${lead.name.split(" ")[0]}. We’ve got your brief`,
     autoReplyEmail({
       firstName: lead.name.split(" ")[0] ?? lead.name,
       replierName: replier.name,
@@ -145,7 +145,7 @@ async function slackChannel(lead: Lead): Promise<ChannelResult> {
     .slice(0, 10)
     .map((r) => ({ type: "mrkdwn", text: `*${r.label}*\n${r.value.slice(0, 300)}` }));
   await post(config.slackWebhook, {
-    text: `${hot ? "🔥 High-value lead — call within 2 hours: " : "New lead: "}${lead.name} (${lead.ref})`,
+    text: `${hot ? "🔥 High-value lead: call within 2 hours: " : "New lead: "}${lead.name} (${lead.ref})`,
     blocks: [
       {
         type: "header",
@@ -155,7 +155,7 @@ async function slackChannel(lead: Lead): Promise<ChannelResult> {
         ? [
             {
               type: "section",
-              text: { type: "mrkdwn", text: "*High-value lead — call within 2 hours.*" },
+              text: { type: "mrkdwn", text: "*High-value lead: call within 2 hours.*" },
             },
           ]
         : []),

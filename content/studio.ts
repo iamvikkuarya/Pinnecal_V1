@@ -25,7 +25,7 @@ export const processPhases = [
   {
     id: "design",
     name: "Design",
-    what: "Wireframes first, then high-fidelity design and motion — desktop and mobile.",
+    what: "Wireframes first, then high-fidelity design and motion, desktop and mobile.",
     get: "Clickable prototypes and a design system.",
     you: "Feedback rounds on wireframes and designs.",
     pack: ["Feedback on wireframes", "Feedback on designs"],
@@ -41,7 +41,7 @@ export const processPhases = [
   {
     id: "test",
     name: "Test",
-    what: "Real devices, browsers, speed, accessibility and SEO — then fixes.",
+    what: "Real devices, browsers, speed, accessibility and SEO, then fixes.",
     get: "A QA report: Lighthouse, accessibility and a cleared bug list.",
     you: "User-acceptance testing on staging.",
     pack: ["Test on staging", "Report anything that feels off"],
@@ -51,7 +51,7 @@ export const processPhases = [
     name: "Launch",
     what: "Go live, connect analytics and Search Console, and watch closely.",
     get: "A live product, handover and training.",
-    you: "A final go-ahead — then celebrate.",
+    you: "A final go-ahead, then celebrate.",
     pack: ["Give the final go-ahead", "Celebrate"],
   },
   {
@@ -69,7 +69,7 @@ export const collaborationTools = ["Figma", "Slack", "Notion", "Jira", "GitHub"]
 export const communicationPromise = [
   {
     title: "Weekly updates",
-    text: "A short written update every week — progress, next steps, anything we need.",
+    text: "A short written update every week: progress, next steps, anything we need.",
   },
   { title: "A demo every sprint", text: "See real, working progress, not just status reports." },
   { title: "A dedicated project manager", text: "One person who knows your project inside out." },
@@ -94,7 +94,7 @@ export const values = [
   },
   {
     title: "Climb together",
-    text: "Weekly updates, honest advice, no surprises — we’re on the rope with you.",
+    text: "Weekly updates, honest advice, no surprises. We’re on the rope with you.",
     pose: "flag",
   },
 ] as const;
@@ -110,7 +110,7 @@ export const careers = {
       title: "Craft is the culture",
       text: "We review each other’s work generously and ship with pride.",
     },
-    { title: "Grow on purpose", text: "Time and budget for learning — TODO: confirm specifics." },
+    { title: "Grow on purpose", text: "Time and budget for learning. TODO: confirm specifics." },
   ],
   benefits: ["TODO: benefit", "TODO: benefit", "TODO: benefit", "TODO: benefit"],
   hiring: [
@@ -128,7 +128,7 @@ export const careers = {
 export const engagementModels = [
   {
     title: "Fixed price",
-    text: "A clear scope, timeline and cost — best for websites and first releases.",
+    text: "A clear scope, timeline and cost. Best for websites and first releases.",
   },
   {
     title: "Dedicated team",

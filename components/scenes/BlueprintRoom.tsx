@@ -30,7 +30,7 @@ const PHASES = [
   { name: "Sketch", line: "Rough ideas on paper: structure, story and what matters most." },
   { name: "Wireframe", line: "Every page laid out in grey boxes, so flow is right before style." },
   { name: "Design", line: "Colour, type and motion bring the brand to life, screen by screen." },
-  { name: "Code", line: "Built in modern, fast, accessible code — and tested as we go." },
+  { name: "Code", line: "Built in modern, fast, accessible code, and tested as we go." },
   { name: "Launch", line: "Go live, measure, and keep climbing together." },
 ];
 

@@ -24,8 +24,8 @@ import "@/styles/globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — ${site.headline}`,
-    template: `%s — ${site.name}`,
+    default: `${site.name} | ${site.headline}`,
+    template: `%s | ${site.name}`,
   },
   description: site.description,
   applicationName: site.name,
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     locale: site.locale,
     type: "website",
     url: "/",
-    title: `${site.name} — ${site.headline}`,
+    title: `${site.name} | ${site.headline}`,
     description: site.description,
     images: [{ url: ogImageUrl(site.headline), width: 1200, height: 630, alt: site.name }],
   },

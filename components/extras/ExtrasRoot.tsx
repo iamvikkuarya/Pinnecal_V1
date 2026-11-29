@@ -70,7 +70,7 @@ export function ExtrasRoot() {
         type="button"
         onClick={() => void toggleSound()}
         aria-pressed={sound}
-        aria-label={sound ? "Sound on — turn off" : "Sound off — turn on"}
+        aria-label={sound ? "Sound on. Turn off" : "Sound off. Turn on"}
         title={sound ? "Sound on" : "Sound off"}
         className={cn(
           "fixed z-[var(--pn-z-sticky)] grid size-10 place-items-center rounded-full border border-line/50 bg-surface/90 text-ink transition-transform duration-200 active:scale-95 motion-reduce:transition-none",

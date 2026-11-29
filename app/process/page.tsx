@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Process",
   description:
-    "How we climb — Discover, Strategy, Design, Build, Test, Launch, Grow. What happens, what you get and how you’re involved.",
+    "How we climb: Discover, Strategy, Design, Build, Test, Launch, Grow. What happens, what you get and how you’re involved.",
   path: "/process",
 });
 
