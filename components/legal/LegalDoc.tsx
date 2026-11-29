@@ -11,10 +11,13 @@ export type LegalSection = { id: string; title: string; body: ReactNode };
 export function LegalDoc({
   title,
   intro,
+  updated,
   sections,
 }: {
   title: string;
   intro: ReactNode;
+  /** The effective date (site.legal.effectiveDate); a TODO marker until set. */
+  updated?: string | null;
   sections: LegalSection[];
 }) {
   return (
@@ -26,12 +29,10 @@ export function LegalDoc({
         <p className="label text-ink-soft">Legal</p>
         <h1 className="mt-5 text-h1">{title}</h1>
         <p className="mt-6 rounded-md border border-ink px-4 py-3 text-sm">
-          <strong>Draft.</strong> This text was prepared from how the website actually works, but it
-          must be reviewed by a qualified lawyer before launch. <Todo>legal review</Todo>
+          <strong>Draft.</strong> This text must be reviewed by a qualified lawyer before launch.{" "}
+          <Todo>legal review</Todo>
         </p>
-        <p className="mt-4 text-sm text-ink-soft">
-          Last updated: <Todo>date</Todo>
-        </p>
+        <p className="mt-4 text-sm text-ink-soft">Effective date: {updated ?? <Todo>date</Todo>}</p>
         <div className="mt-8 max-w-2xl text-lead text-ink-soft">{intro}</div>
       </header>
 

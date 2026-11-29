@@ -45,6 +45,25 @@ export const site = {
     { label: "GitHub", href: null },
   ] as Social[],
   summitAltitude: 8848, // metres — the altitude meter's summit (brief §5)
+  /**
+   * The details the Privacy Policy and Terms publish (app/privacy, app/terms). Legal name,
+   * registered address and GSTIN are above (legalName, contact.address,
+   * registrationNumber). `null` renders as a visible TODO marker until filled in.
+   */
+  legal: {
+    entityType: null as string | null, // TODO: e.g. "a private limited company" / "an LLP" / "a proprietorship"
+    udyam: null as string | null, // TODO: Udyam registration number, if registered (else leave null)
+    privacyEmail: null as string | null, // TODO: privacy / grievance email
+    effectiveDate: null as string | null, // TODO: e.g. "1 December 2026"
+    disputeCity: null as string | null, // TODO: arbitration seat and courts, e.g. "Pune, Maharashtra"
+    grievanceOfficer: {
+      name: null as string | null, // TODO
+      designation: null as string | null, // TODO: e.g. "Founder"
+      email: null as string | null, // TODO (often the same as privacyEmail)
+      phone: null as string | null, // TODO
+      hours: "Monday to Saturday, 10:00 to 18:00 IST", // TODO: confirm
+    },
+  },
 } as const;
 
 /** Top navigation (brief §4 Navigation). "Start a project" is rendered separately as the CTA. */

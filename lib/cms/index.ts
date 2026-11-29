@@ -7,7 +7,8 @@ import {
   testimonials as seedTestimonials,
 } from "@/content/seed/projects";
 import { services as seedServices } from "@/content/seed/services";
-import { demoProjects, demoTestimonials } from "@/content/demo/projects";
+import { demoTestimonials } from "@/content/demo/projects";
+import { realProjects } from "@/content/projects";
 import { demoJobs, demoStudio, demoTeam } from "@/content/demo/studio";
 import { demoMode } from "@/lib/demo";
 import { apiVersion, cmsEnabled, dataset, projectId } from "@/sanity/env";
@@ -54,7 +55,8 @@ const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
  */
 const local = demoMode
   ? {
-      projects: demoProjects,
+      // Only real case studies, in demo mode too (the fictional demo projects are off).
+      projects: realProjects,
       testimonials: demoTestimonials,
       team: demoTeam,
       jobs: demoJobs,
@@ -65,7 +67,7 @@ const local = demoMode
       })),
     }
   : {
-      projects: seedProjects,
+      projects: realProjects.length ? realProjects : seedProjects,
       testimonials: seedTestimonials,
       team: seedTeam,
       jobs: seedJobs,
@@ -141,6 +143,9 @@ export const PLATFORM_LABELS: Record<string, string> = {
   ios: "iOS",
   android: "Android",
   desktop: "Desktop",
+  social: "Social media",
+  print: "Print",
+  event: "Event",
 };
 export const platformLabel = (v: string) => PLATFORM_LABELS[v] ?? v;
 
