@@ -14,7 +14,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       d(
         "How much does a project cost?",
-        "It depends on scope. After a short call we send a clear, fixed proposal. TODO: add “projects from …” ranges if the studio decides to publish them.",
+        "It depends on scope. After a short call we send a clear, fixed proposal, so you know the cost before we start.",
       ),
       d(
         "Do you work with fixed prices?",

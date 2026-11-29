@@ -2,11 +2,8 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { TransitionLink } from "@/components/motion/PageTransition";
 import { Signpost } from "@/components/services/Signpost";
 import { Container } from "@/components/ui/Container";
-import { DraftNotice } from "@/components/ui/DraftNotice";
-import { Todo } from "@/components/ui/Todo";
-import { engagementModels, industries } from "@/content/studio";
-import { getServices } from "@/lib/cms";
-import { demo } from "@/lib/demo";
+import { engagementModels } from "@/content/studio";
+import { getProjects, getServices } from "@/lib/cms";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -16,12 +13,14 @@ export const metadata = pageMetadata({
   path: "/services",
 });
 
-/** Services — choose your route: a trail signpost, one board per service (Signpost.tsx). */
-const shownIndustries = industries.length ? industries : (demo?.industries ?? []);
-
+/**
+ * Services — choose your route: a line-art trail signpost, one board per service, with a
+ * route card showing what each leads to (Signpost.tsx); then one slim strip of facts.
+ */
 export default async function ServicesPage() {
-  const services = await getServices();
-  const draft = services.some((s) => s.draft);
+  const [services, projects] = await Promise.all([getServices(), getProjects()]);
+  // Terrain we know: the industries of the real case studies.
+  const terrain = [...new Set(projects.map((p) => p.industry).filter((v): v is string => !!v))];
 
   return (
     <>
@@ -33,58 +32,58 @@ export default async function ServicesPage() {
           </>
         }
         intro="Seven ways up, one studio. Point at a sign to see where it leads, or tell us where you want to go and we’ll plan the climb."
-      >
-        {draft && <DraftNotice what="service copy" />}
-      </PageIntro>
+      />
 
-      <Container as="section" aria-label="All services" className="pb-[var(--pn-section)]">
-        <Signpost services={services} />
+      <Container as="section" aria-label="All services" className="pb-16">
+        <Signpost services={services} projects={projects} />
       </Container>
 
-      {/* Before you set off: everything else a visitor weighs, on one trailhead notice
-          board in the signpost's wood — how you travel and the terrain we know.
-          (The capabilities deck returns here once the PDF exists: DeckRequest.tsx.) */}
-      <Container as="section" aria-labelledby="trailhead-title" className="pb-[var(--pn-section)]">
-        <div className="trailhead-board">
-          <p id="trailhead-title" className="trailhead-head label">
-            Before you set off
-          </p>
-          <div className="grid gap-10 p-[clamp(1.5rem,3vw,2.5rem)] lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
-              <h2 className="text-xl tracking-[-0.01em]">How you travel</h2>
-              <ul className="mt-4 space-y-4">
-                {engagementModels.map((m) => (
-                  <li key={m.title}>
-                    <p className="font-semibold">{m.title}</p>
-                    <p className="text-[0.9375rem] text-ink-soft">{m.text}</p>
+      {/* Before you set off: how you travel, the terrain we know, and an open door. */}
+      <Container as="section" aria-label="Before you set off" className="pb-[var(--pn-section)]">
+        <div className="services-facts">
+          <div>
+            <p className="label text-ink-soft">How you travel</p>
+            <h2 className="services-facts-h">Pick the way you’d like to work.</h2>
+            <ul className="flex flex-wrap gap-2">
+              {engagementModels.map((m) => (
+                <li key={m.title}>
+                  <span className="services-chip" tabIndex={0} data-tip={m.text}>
+                    {m.title}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {terrain.length > 0 && (
+            <div>
+              <p className="label text-ink-soft">Terrain we know</p>
+              <h2 className="services-facts-h">Where we’ve already climbed.</h2>
+              <ul className="flex flex-wrap gap-2">
+                {terrain.map((t) => (
+                  <li key={t}>
+                    <TransitionLink
+                      href={`/work?industry=${encodeURIComponent(t)}`}
+                      className="services-chip"
+                    >
+                      {t}
+                    </TransitionLink>
                   </li>
                 ))}
               </ul>
-              <p className="mt-5 font-accent text-xl italic">
-                Projects from {demo?.projectsFrom ?? <Todo>“from ₹X / $X” — pricing decision</Todo>}
-              </p>
             </div>
-            <div className="lg:col-span-5 lg:border-l lg:border-line/60 lg:pl-10">
-              <h2 id="industries" className="text-xl tracking-[-0.01em]">
-                Terrain we know
-              </h2>
-              {shownIndustries.length ? (
-                <p className="mt-4 text-[1.0625rem] leading-relaxed">
-                  {shownIndustries.join(" · ")}
-                </p>
-              ) : (
-                <p className="mt-4">
-                  <Todo>industries served</Todo>
-                </p>
-              )}
-              <p className="mt-3 text-[0.9375rem] text-ink-soft">New terrain doesn’t scare us.</p>
-              <TransitionLink href="/contact" className="trailhead-cta mt-5">
-                Tell us yours{" "}
-                <span aria-hidden className="link-arrow">
-                  →
-                </span>
-              </TransitionLink>
-            </div>
+          )}
+          <div>
+            <p className="label text-ink-soft">New terrain?</p>
+            <h2 className="services-facts-h">It doesn’t scare us.</h2>
+            <p className="text-[0.9625rem] text-ink-soft">
+              Tell us where you’re headed and we’ll plan the route with you.
+            </p>
+            <TransitionLink href="/contact" className="link-trail mt-1 font-semibold text-ink">
+              Tell us yours{" "}
+              <span aria-hidden className="link-arrow">
+                →
+              </span>
+            </TransitionLink>
           </div>
         </div>
       </Container>

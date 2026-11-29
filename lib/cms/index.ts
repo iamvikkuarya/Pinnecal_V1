@@ -61,7 +61,7 @@ const local = demoMode
       jobs: demoJobs,
       services: seedServices.map((s) => ({
         ...s,
-        startingPrice: s.startingPrice ?? demoStudio.pricing[s.slug]?.price ?? null,
+        startingPrice: null, // prices are not published
         engagement: s.engagement ?? demoStudio.pricing[s.slug]?.engagement ?? null,
       })),
     }

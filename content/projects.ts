@@ -39,7 +39,7 @@ export const realProjects: Project[] = [
     title: "Where competition meets code",
     client: "Draw Five, MIT-WPU Esports",
     industry: "Gaming & esports",
-    services: ["branding-motion"],
+    services: ["branding-motion", "ui-ux-design"],
     platforms: ["social", "print"],
     year: 2025,
     summary:
@@ -88,6 +88,7 @@ export const realProjects: Project[] = [
         "Social templates, festive stories and recruitment posts",
         "Tournament broadcast and platform headers",
         "Pitch decks, stationery, merch and badges",
+        "Full website design",
       ],
     },
     motion: [
@@ -108,7 +109,7 @@ export const realProjects: Project[] = [
     title: "One eagle, one clear voice",
     client: "The Venture, MIT-WPU",
     industry: "Education",
-    services: ["branding-motion"],
+    services: ["branding-motion", "ui-ux-design"],
     platforms: ["social", "print"],
     year: 2023,
     summary:
@@ -163,6 +164,7 @@ export const realProjects: Project[] = [
         "Dual logo row: MIT-WPU on the left, The Venture on the right",
         "Poppins bold in pink for the hook, navy for the support line",
         "Logo guidelines, Instagram stories, educational posts and stationery",
+        "Full website design",
       ],
     },
     motion: [

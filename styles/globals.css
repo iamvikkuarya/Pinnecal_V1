@@ -1745,61 +1745,60 @@ html.has-custom-cursor
 }
 
 /* ---------- /services: the trail signpost (components/services/Signpost.tsx) ----------
-   A wooden post with arrow boards, alternating right and left; the panel beside it shows
-   the route being pointed at. Boards are solid painted signs (a clip-path arrow can't
-   carry an outline at the tip). Below desktop: the post on top, the panel under it. */
+   Line-art, like the rest of the site: a post of two thin lines, arrow boards outlined in
+   ink (an SVG outline, so the arrow tip keeps its line), alternating right and left. The
+   route card beside it shows the route being pointed at. Below desktop: post, then card. */
 .signpost-post::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: -1rem;
+  top: -0.75rem;
   bottom: 3.4rem;
-  width: 14px;
-  margin-left: -7px;
-  border: 1.5px solid var(--pn-ink);
-  border-radius: 3px;
-  background: var(--pn-wood, #e8dfcd);
+  width: 12px;
+  margin-left: -6px;
+  border-left: 1.5px solid var(--pn-ink);
+  border-right: 1.5px solid var(--pn-ink);
 }
-.signpost-cap {
+.signpost-post::after {
+  content: "";
   position: absolute;
   left: 50%;
-  top: -1.75rem;
+  top: -0.75rem;
   width: 22px;
-  height: 14px;
   margin-left: -11px;
-  border: 1.5px solid var(--pn-ink);
-  border-radius: 4px 4px 2px 2px;
-  background: var(--pn-wood, #e8dfcd);
+  border-top: 1.5px solid var(--pn-ink);
 }
 .signpost-ground {
   position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: 3.25rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--pn-ink);
+  left: 4%;
+  right: 4%;
+  bottom: 3.4rem;
+  border-top: 1.5px solid var(--pn-ink);
 }
 .signpost-here {
   position: absolute;
-  left: calc(50% + 1.75rem);
+  left: calc(50% + 1.5rem);
   bottom: 3.4rem;
-  display: flex;
-  align-items: flex-end;
-  gap: 0.6rem;
 }
-.signpost-here .label {
-  padding-bottom: 0.4rem;
+.signpost-here-label {
+  position: absolute;
+  right: 4%;
+  bottom: 2.1rem;
+}
+.signpost-r,
+.signpost-l {
+  display: flex;
 }
 .signpost-board {
   --tilt: 0deg;
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  width: 82%;
-  height: 3.6rem;
-  background: var(--pn-wood, #e8dfcd);
+  width: 84%;
+  height: 3.5rem;
+  margin-left: 8%;
   color: var(--pn-ink);
   font-size: 1.0625rem;
   font-weight: 600;
@@ -1807,61 +1806,77 @@ html.has-custom-cursor
   letter-spacing: -0.01em;
   rotate: var(--tilt);
   transition:
-    translate 0.5s var(--pn-ease-out),
-    background-color 0.25s,
+    rotate 0.6s cubic-bezier(0.34, 1.6, 0.5, 1),
+    translate 0.45s var(--pn-ease-out),
     color 0.25s;
 }
-.signpost-board-r .signpost-board {
-  margin-left: 9%;
-  padding: 0 2.5rem 0 1.375rem;
-  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%);
+.signpost-r .signpost-board {
+  padding: 0 2.4rem 0 1.25rem;
+  transform-origin: 10% 50%;
 }
-.signpost-board-l .signpost-board {
-  margin-right: 9%;
+.signpost-l .signpost-board {
   flex-direction: row-reverse;
-  padding: 0 1.375rem 0 2.5rem;
-  text-align: right;
-  clip-path: polygon(26px 0, 100% 0, 100% 100%, 26px 100%, 0 50%);
+  justify-content: flex-end;
+  padding: 0 1.25rem 0 2.4rem;
+  transform-origin: 90% 50%;
+}
+.signpost-face {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.signpost-face polygon {
+  fill: var(--pn-bg);
+  stroke: var(--pn-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.25s;
 }
 .signpost-n {
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--pn-ink-soft);
   transition: color 0.25s;
 }
-.signpost-board:hover,
+.signpost-board:hover {
+  rotate: var(--swing);
+}
+.signpost-board:hover .signpost-face polygon {
+  fill: var(--pn-surface);
+}
 .signpost-board:focus-visible {
-  translate: 6px 0;
-}
-.signpost-board-l .signpost-board:hover,
-.signpost-board-l .signpost-board:focus-visible {
-  translate: -6px 0;
-}
-.signpost-board:not([aria-current]):hover {
-  background: #ddd2bc;
-}
-/* clip-path hides the default focus ring: draw it inside the board, and darken it. */
-.signpost-board:focus-visible {
-  outline: none;
-  background: #cfc2a8;
-  box-shadow: inset 0 0 0 2px var(--pn-focus);
+  outline: 2px solid var(--pn-focus);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 [data-signpost-ready] .signpost-board[aria-current] {
-  background: var(--pn-ink);
   color: var(--pn-bg);
+}
+[data-signpost-ready] .signpost-board[aria-current] .signpost-face polygon {
+  fill: var(--pn-ink);
 }
 [data-signpost-ready] .signpost-board[aria-current] .signpost-n {
   color: rgb(255 255 255 / 0.6);
+}
+[data-signpost-ready] .signpost-r .signpost-board[aria-current] {
+  translate: 10px 0;
+}
+[data-signpost-ready] .signpost-l .signpost-board[aria-current] {
+  translate: -10px 0;
 }
 
 .signpost-panel {
   position: relative;
   display: grid;
-  min-height: 28rem;
-  border: 1px solid rgb(119 119 117 / 0.3);
+  overflow: hidden;
+  border: 1px solid rgb(119 119 117 / 0.25);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--pn-surface) 75%, transparent);
+  background: var(--pn-surface);
 }
 @media (min-width: 1024px) {
   .signpost-panel {
@@ -1873,21 +1888,94 @@ html.has-custom-cursor
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
-  padding: 2.25rem clamp(1.5rem, 3vw, 2.75rem) 2rem;
 }
 .signpost-route:not([data-on]) {
   visibility: hidden;
 }
+.signpost-route-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem clamp(1.25rem, 2.5vw, 1.75rem);
+  border-bottom: 1px solid rgb(119 119 117 / 0.2);
+  background: var(--pn-bg);
+}
+.signpost-route-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  padding: 1.6rem clamp(1.25rem, 2.5vw, 1.75rem) 1.75rem;
+}
+/* Every route card is as tall as the tallest; the buttons sit on its bottom edge. */
+.signpost-route-body > :last-child {
+  margin-top: auto;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .signpost-route[data-swap] {
-    animation: pn-route-swap 0.55s var(--pn-ease-out);
+  .signpost-route[data-swap] .signpost-route-body {
+    animation: pn-route-swap 0.5s var(--pn-ease-out);
   }
 }
 @keyframes pn-route-swap {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 8px, 0);
   }
+}
+.signpost-ticks li {
+  display: flex;
+  gap: 0.6rem;
+  font-size: 0.9625rem;
+  line-height: 1.4;
+}
+.signpost-ticks li::before {
+  content: "";
+  flex: none;
+  width: 0.85rem;
+  height: 0.5rem;
+  margin-top: 0.3rem;
+  border: solid var(--pn-ink);
+  border-width: 0 0 1.5px 1.5px;
+  rotate: -45deg;
+}
+.signpost-climb {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--pn-line);
+}
+.signpost-climb img {
+  transition: scale 0.5s var(--pn-ease-out);
+}
+.signpost-climb:hover img {
+  scale: 1.06;
+}
+.signpost-climb span {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.65);
+}
+.signpost-first {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 0.625rem;
+  padding: 0.9rem 1.1rem;
+  border: 1.5px dashed rgb(119 119 117 / 0.45);
+  border-radius: 10px;
+  font-size: 0.9625rem;
+  color: var(--pn-ink-soft);
 }
 .signpost-go {
   transition: translate 0.2s var(--pn-ease-out);
@@ -1904,7 +1992,72 @@ html.has-custom-cursor
 @media (max-width: 1023px) {
   .signpost-board {
     width: 92%;
+    margin-left: 4%;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signpost-board,
+  .signpost-climb img {
+    transition: none;
+  }
+}
+
+/* /services: the facts strip under the signpost (how you travel · terrain · new terrain). */
+.services-facts {
+  display: grid;
+  border-top: 1.5px solid var(--pn-ink);
+}
+.services-facts > div {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1.5rem 0 0;
+}
+@media (min-width: 900px) {
+  .services-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .services-facts > div {
+    padding: 1.5rem 1.75rem 0 0;
+  }
+  .services-facts > div + div {
+    padding-left: 1.75rem;
+    border-left: 1px solid rgb(119 119 117 / 0.25);
+  }
+}
+.services-facts-h {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.services-chip {
+  position: relative;
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgb(119 119 117 / 0.45);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  transition: border-color 0.2s;
+}
+a.services-chip:hover,
+.services-chip:hover,
+.services-chip:focus-visible {
+  border-color: var(--pn-ink);
+}
+.services-chip[data-tip]:hover::after,
+.services-chip[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  width: 15rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--pn-ink);
+  color: var(--pn-bg);
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 /* ---------- /process: the itinerary + the climb (ProcessRoute.tsx, motion/process.ts) ----------
@@ -2677,61 +2830,4 @@ html.has-custom-cursor
   .postcard-mark {
     transition: none !important;
   }
-}
-
-/* /services: the trailhead notice board — a framed board in the signpost's wood, with
-   two short legs, like the information board at the start of a trail. */
-.trailhead-board {
-  position: relative;
-  margin-bottom: 2.5rem;
-  border: 1.5px solid var(--pn-ink);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--pn-surface) 75%, transparent);
-}
-.trailhead-board::before,
-.trailhead-board::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  width: 12px;
-  height: 2.5rem;
-  border: 1.5px solid var(--pn-ink);
-  border-top: 0;
-  background: var(--pn-wood, #e8dfcd);
-}
-.trailhead-board::before {
-  left: 12%;
-}
-.trailhead-board::after {
-  right: 12%;
-}
-.trailhead-head {
-  padding: 0.85rem clamp(1.5rem, 3vw, 2.5rem);
-  border-bottom: 1.5px solid var(--pn-ink);
-  border-radius: 10px 10px 0 0;
-  background: var(--pn-wood, #e8dfcd);
-  color: var(--pn-ink);
-}
-/* The board's two calls to action: ink, not orange (the orange stays the page's one
-   "Start a project"). Filled = the deck; outline = tell us your terrain. */
-.trailhead-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.7rem 1.1rem;
-  border: 1.5px solid var(--pn-ink);
-  border-radius: 8px;
-  background: var(--pn-ink);
-  color: var(--pn-bg);
-  font-weight: 600;
-  transition: translate 0.2s var(--pn-ease-out);
-}
-.trailhead-cta:hover {
-  translate: 0 -2px;
-}
-.trailhead-cta:hover .link-arrow {
-  transform: translateX(0.3em);
-}
-.trailhead-cta:active {
-  scale: 0.97;
 }

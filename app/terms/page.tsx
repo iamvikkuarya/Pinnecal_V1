@@ -24,7 +24,6 @@ const T = {
   invoiceDisputeDays: 7,
   responseDays: 3,
   revisionRounds: "two",
-  extraHourlyRate: null as string | null, // TODO: e.g. "₹2,500"
   pauseDays: 14,
   closeDays: 30,
   reviewDays: 7,
@@ -249,7 +248,7 @@ export default function TermsPage() {
                   <strong>Revisions:</strong> each milestone includes {T.revisionRounds} rounds of
                   revisions, which are refinements within the approved concept. A change of
                   direction after approval, or any further round, is new work billed at{" "}
-                  {fill(T.extraHourlyRate, "₹ rate")} per hour or as quoted.
+                  our hourly rate or as quoted.
                 </li>
                 <li>
                   <strong>Approvals:</strong> approval given in writing, by email or on a messaging

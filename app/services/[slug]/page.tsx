@@ -161,13 +161,13 @@ export default async function ServicePage({ params }: Props) {
         </section>
         <section aria-labelledby="pricing">
           <h2 id="pricing" className="label font-sans text-ink-soft">
-            Engagement & pricing
+            Engagement
           </h2>
           <p className="mt-6 font-display text-h3">
             {service.engagement ?? <Todo>engagement model</Todo>}
           </p>
           <p className="mt-2 text-ink-soft">
-            {service.startingPrice ?? <Todo>starting price — pricing decision</Todo>}
+            Every project gets a clear, fixed proposal after a short call.
           </p>
         </section>
       </Container>
